@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account &amp; Orders — VANYA ATELIER</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="site-header"></div>
+  <main id="acc-root" class="flex-1 max-w-[1100px] mx-auto w-full px-4 sm:px-8 pt-10"></main>
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      await Vanya.mountHeaderAndFooter("account");
+      const root = document.getElementById("acc-root");
+      try {
+        const me = await Vanya.apiFetch("/api/auth/me");
+        const { orders } = await Vanya.apiFetch("/api/orders/my");
+        const jwt = Vanya.getPwaJwt();
+        root.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E2DBD0] mb-8">
+            <div>
+              <span class="micro-label text-[#6E2620]">Verified Session (${Vanya.escapeHtml(me.authMethod)})</span>
+              <h1 class="font-editorial text-4xl font-normal mt-1">Welcome, ${Vanya.escapeHtml(me.user.name)}</h1>
+              <p class="text-xs text-[#6B655E] mt-1">${Vanya.escapeHtml(me.user.email)} · Role: ${Vanya.escapeHtml(me.user.role)}</p>
+            </div>
+            <div class="flex gap-2">
+              ${me.user.role === "admin" ? `<a href="/admin/dashboard.html" class="btn-primary px-5 py-2.5">Open Private Admin</a>` : ""}
+              <button id="signout-btn" type="button" class="btn-outline px-5 py-2.5">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="bg-[#EFEAE2]/70 border border-[#E2DBD0] p-5 mb-8 text-xs space-y-1.5">
+            <div class="micro-label text-[#11100F]">Active Dual Authentication Status</div>
+            <div><strong>Website Session Cookie:</strong> HttpOnly signed cookie (<code>vanya_sid</code>) active on server</div>
+            <div><strong>PWA Bearer JWT (HS256):</strong> <span class="font-mono break-all text-[#6B655E]">${jwt ? jwt.slice(0, 48) + "..." : "Not stored"}</span></div>
+          </div>
+
+          <h2 class="font-editorial text-2xl mb-4">Your Orders (${orders.length})</h2>
+          ${orders.length === 0 ? `<div class="bg-white border border-[#E2DBD0] p-10 text-center text-xs text-[#6B655E]">No orders placed yet. <a href="/collections.html" class="underline text-[#11100F]">Browse collections</a></div>` : `
+            <div class="space-y-4">
+              ${orders.map((o) => `
+                <div class="bg-white border border-[#E2DBD0] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div class="font-semibold text-sm">${Vanya.escapeHtml(o.id)} <span class="text-xs font-normal text-[#6B655E]">· ${new Date(o.createdAt).toLocaleDateString("en-IN")}</span></div>
+                    <div class="text-xs text-[#6B655E] mt-1">${o.items.map((i) => `${i.name} (${i.size}) ×${i.qty}`).join(", ")}</div>
+                    ${o.utrNumber ? `<div class="text-[11px] font-mono text-[#6E2620] mt-1">UTR: ${Vanya.escapeHtml(o.utrNumber)}</div>` : ""}
+                  </div>
+                  <div class="sm:text-right">
+                    <div class="font-semibold text-base">${Vanya.formatINR(o.total)}</div>
+                    <div class="text-[10px] uppercase tracking-wider font-semibold text-emerald-800 mt-0.5">${Vanya.escapeHtml(o.paymentStatus)} · ${Vanya.escapeHtml(o.status)}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        `;
+        document.getElementById("signout-btn").addEventListener("click", async () => {
+          await Vanya.apiFetch("/api/auth/signout", { method: "POST" });
+          Vanya.setPwaJwt("");
+          location.href = "/index.html";
+        });
+      } catch (e) {
+        location.href = "/signin.html";
+      }
+    })();
+  </script>
+</body>
+</html>

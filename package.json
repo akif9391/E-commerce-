@@ -1,0 +1,13 @@
+{
+  "name": "vanya-atelier-fullstack",
+  "version": "2.0.0",
+  "description": "Vanya Atelier — Multi-Page Ladies Fashion E-Commerce + PWA + MediaPipe Pose Camera Try-On + Encrypted Merchant UPI/QR & Razorpay/Cashfree Backend + Dual Cookie/JWT/OPID Auth",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

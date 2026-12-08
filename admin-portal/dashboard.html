@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Overview — VANYA ATELIER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="bg-[#141312] text-[#F7F4EF] min-h-screen flex flex-col lg:flex-row" style="font-family:Inter,sans-serif">
+  <div id="admin-sidebar"></div>
+  <main class="flex-1 p-6 sm:p-10 max-w-6xl">
+    <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/10 mb-6">
+      <div>
+        <div class="text-[10px] uppercase tracking-[0.22em] text-[#9E7B4F]">Operations Command</div>
+        <h1 class="text-3xl mt-1" style="font-family:'Cormorant Garamond',serif">Dashboard Overview</h1>
+      </div>
+      <div class="flex gap-2">
+        <a href="/admin/upi-gateway.html" class="px-4 py-2.5 border border-[#9E7B4F] text-[#9E7B4F] text-[10px] uppercase tracking-[0.18em]">Connect Real UPI / QR</a>
+        <a href="/admin/upload.html" class="px-4 py-2.5 bg-[#F7F4EF] text-[#11100F] text-[10px] uppercase tracking-[0.18em] font-semibold">+ Upload Product</a>
+      </div>
+    </div>
+
+    <div id="kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+    <div class="bg-[#1B1918] border border-white/10 p-6 mb-6">
+      <h2 class="text-[10px] uppercase tracking-[0.2em] text-stone-400 mb-4">Inventory Value by Category (₹)</h2>
+      <div class="relative h-72"><canvas id="cat-chart"></canvas></div>
+    </div>
+  </main>
+
+  <script src="/admin/admin.js"></script>
+  <script>
+    (async function () {
+      const ok = await AdminApp.mountSidebar("dashboard");
+      if (!ok) return;
+      const data = await AdminApp.api("/api/admin/overview");
+      const k = data.kpis;
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="bg-[#1B1918] border border-white/10 p-5"><div class="text-[10px] uppercase tracking-widest text-stone-400">Total Revenue</div><div class="text-3xl mt-2" style="font-family:'Cormorant Garamond',serif">${AdminApp.formatINR(k.totalRevenue)}</div></div>
+        <div class="bg-[#1B1918] border border-white/10 p-5"><div class="text-[10px] uppercase tracking-widest text-stone-400">Verified Bank Paid</div><div class="text-3xl mt-2 text-emerald-400" style="font-family:'Cormorant Garamond',serif">${AdminApp.formatINR(k.verifiedRevenue)}</div></div>
+        <div class="bg-[#1B1918] border border-white/10 p-5"><div class="text-[10px] uppercase tracking-widest text-stone-400">UTR Pending Verify</div><div class="text-3xl mt-2 text-amber-400" style="font-family:'Cormorant Garamond',serif">${k.pendingVerification}</div></div>
+        <div class="bg-[#1B1918] border border-white/10 p-5"><div class="text-[10px] uppercase tracking-widest text-stone-400">Active SKUs</div><div class="text-3xl mt-2" style="font-family:'Cormorant Garamond',serif">${k.activeProducts}</div></div>
+      `;
+      new Chart(document.getElementById("cat-chart"), {
+        type: "bar",
+        data: {
+          labels: data.categories.map((c) => c.name.split(" ")[0]),
+          datasets: [{ data: data.categories.map((c) => c.value), backgroundColor: "#9E7B4F", maxBarThickness: 44 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: "rgba(255,255,255,.06)" }, ticks: { color: "#A8A29E" } }, x: { grid: { display: false }, ticks: { color: "#A8A29E" } } } }
+      });
+    })();
+  </script>
+</body>
+</html>

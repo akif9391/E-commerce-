@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Ethnic &amp; Festive — VANYA ATELIER</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="site-header"></div>
+  <main class="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-8 pt-10">
+    <div class="pb-6 border-b border-[#E2DBD0] mb-8">
+      <span class="micro-label text-[#6E2620]">Handloom Chanderi &amp; Festive Fusion</span>
+      <h1 class="font-editorial text-4xl sm:text-5xl font-normal mt-1">Atelier Ethnic &amp; Kurtas</h1>
+      <p class="text-xs text-[#6B655E] mt-2 max-w-lg">Breathable Chanderi silk-cotton sets and sixteen-kali gota patti Anarkalis crafted by master karigars.</p>
+    </div>
+    <div id="grid" class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      await Vanya.mountHeaderAndFooter("ethnic");
+      const [r1, r2] = await Promise.all([
+        Vanya.apiFetch("/api/products?category=" + encodeURIComponent("Ethnic & Kurtas")),
+        Vanya.apiFetch("/api/products?category=" + encodeURIComponent("Festive Fusion"))
+      ]);
+      const items = [...r1.products, ...r2.products];
+      document.getElementById("grid").innerHTML = items.map(Vanya.renderProductCard).join("");
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

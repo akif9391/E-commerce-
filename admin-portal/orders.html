@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders &amp; UPI UTR Verification — VANYA ATELIER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="bg-[#141312] text-[#F7F4EF] min-h-screen flex flex-col lg:flex-row" style="font-family:Inter,sans-serif">
+  <div id="admin-sidebar"></div>
+  <main class="flex-1 p-6 sm:p-10 max-w-6xl">
+    <div class="pb-6 border-b border-white/10 mb-6">
+      <div class="text-[10px] uppercase tracking-[0.22em] text-[#9E7B4F]">Bank Reconciliation &amp; Fulfillment</div>
+      <h1 class="text-3xl mt-1" style="font-family:'Cormorant Garamond',serif">Orders &amp; UPI UTR Verification</h1>
+    </div>
+    <div id="orders-wrap" class="bg-[#1B1918] border border-white/10 overflow-x-auto"></div>
+  </main>
+
+  <script src="/admin/admin.js"></script>
+  <script>
+    (async function () {
+      const ok = await AdminApp.mountSidebar("orders");
+      if (!ok) return;
+
+      async function load() {
+        const { orders } = await AdminApp.api("/api/admin/orders");
+        const wrap = document.getElementById("orders-wrap");
+        if (!orders.length) {
+          wrap.innerHTML = `<div class="p-12 text-center text-xs text-stone-400">No customer orders yet.</div>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table class="w-full text-left text-xs">
+            <thead class="bg-black/40 text-stone-400 uppercase tracking-wider text-[10px]">
+              <tr><th class="p-4">Order</th><th class="p-4">Customer</th><th class="p-4">UTR / Ref</th><th class="p-4">Total</th><th class="p-4">Payment</th><th class="p-4">Fulfillment</th></tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              ${orders.map((o) => `
+                <tr>
+                  <td class="p-4"><div class="font-semibold">${AdminApp.esc(o.id)}</div><div class="text-[10px] text-stone-400">${new Date(o.createdAt).toLocaleString("en-IN")}</div></td>
+                  <td class="p-4"><div>${AdminApp.esc(o.customer)}</div><div class="text-[10px] text-stone-400">${AdminApp.esc(o.phone)} · ${AdminApp.esc(o.city)}</div></td>
+                  <td class="p-4 font-mono text-amber-300">${AdminApp.esc(o.utrNumber || "Awaiting")}</td>
+                  <td class="p-4 font-semibold">${AdminApp.formatINR(o.total)}</td>
+                  <td class="p-4">
+                    <div class="text-[11px] mb-1">${AdminApp.esc(o.paymentStatus)}</div>
+                    ${o.utrNumber && o.paymentStatus !== "Verified & Paid" ? `<button type="button" data-verify="${AdminApp.esc(o.id)}" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] uppercase tracking-wider">Verify UTR</button>` : ""}
+                  </td>
+                  <td class="p-4">
+                    <select data-st="${AdminApp.esc(o.id)}" class="bg-black/60 border border-white/20 px-2 py-1 text-xs">
+                      ${["Pending Payment", "Verification Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"].map((s) => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+        wrap.querySelectorAll("[data-verify]").forEach((b) => b.addEventListener("click", async () => {
+          await AdminApp.api(`/api/admin/orders/${encodeURIComponent(b.dataset.verify)}`, { method: "PATCH", body: JSON.stringify({ verifyUtr: true }) });
+          AdminApp.toast("UTR verified & payment marked Paid!");
+          load();
+        }));
+        wrap.querySelectorAll("[data-st]").forEach((sel) => sel.addEventListener("change", async (e) => {
+          await AdminApp.api(`/api/admin/orders/${encodeURIComponent(sel.dataset.st)}`, { method: "PATCH", body: JSON.stringify({ status: e.target.value }) });
+          AdminApp.toast("Order status updated");
+        }));
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

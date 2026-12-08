@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VANYA ATELIER — Contemporary Indian &amp; Editorial Womenswear</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="site-header"></div>
+
+  <main class="flex-1">
+    <!-- Hero -->
+    <section class="border-b border-[#E2DBD0]">
+      <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
+        <div class="lg:col-span-5 px-6 sm:px-10 lg:px-12 py-12 sm:py-16 flex flex-col justify-between">
+          <div class="micro-label text-[#6E2620]">Winter / Festive Capsule ’26</div>
+          <div class="my-8 space-y-5">
+            <h1 class="font-editorial text-5xl sm:text-6xl font-normal leading-[1.03]">
+              Quiet Luxury,<br /><span class="italic text-[#6E2620]">Handwoven</span> in India.
+            </h1>
+            <p class="text-sm text-[#6B655E] leading-relaxed max-w-sm">
+              Small-batch Chanderi silk kurtas, kora organza drapes, and sculptural linen tailoring—with live Snapchat-style Pose Camera Fitting and direct-to-bank UPI checkout.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="/collections.html" class="btn-primary px-7 py-3.5 inline-block">Shop Collections</a>
+              <a href="/tryon.html?id=VN-108" class="btn-outline px-6 py-3.5 inline-flex items-center gap-2">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Launch AR Suit Filter
+              </a>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-6 border-t border-[#E2DBD0] text-[10px] uppercase tracking-[0.18em] text-[#6B655E]">
+            <span>Verified Artisans</span>
+            <span>Real Direct UPI &amp; Bank Pay</span>
+          </div>
+        </div>
+        <div class="lg:col-span-7 relative bg-[#EFEAE2] overflow-hidden min-h-[360px]">
+          <a href="/product.html?id=VN-108" class="block w-full h-full">
+            <img src="/assets/products/hero.jpg" alt="Vanya Atelier Campaign" class="w-full h-full object-cover hover:scale-[1.02] transition duration-1000" />
+          </a>
+          <div class="absolute bottom-5 left-5 right-5 sm:right-auto bg-[#F7F4EF]/95 border border-[#E2DBD0] px-5 py-4 flex items-center gap-6">
+            <div>
+              <div class="micro-label text-[#6B655E]">Campaign Piece · 01</div>
+              <div class="font-editorial text-xl font-medium mt-0.5">Ira Chanderi Tunic Set</div>
+              <div class="text-xs text-[#6B655E]">₹2,950 · Dedicated Product Page &amp; AR Camera</div>
+            </div>
+            <a href="/product.html?id=VN-108" class="btn-primary px-4 py-2.5 shrink-0">View Piece</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Category Pages Strip -->
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20">
+      <div class="flex items-end justify-between pb-5 border-b border-[#E2DBD0] mb-8">
+        <div>
+          <span class="micro-label text-[#6B655E]">Dedicated Category Pages</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-normal mt-1">Shop by Category</h2>
+        </div>
+        <a href="/collections.html" class="text-[11px] uppercase tracking-[0.2em] border-b border-[#11100F] pb-0.5 hover:text-[#6E2620]">View All</a>
+      </div>
+      <div id="home-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+    </section>
+
+    <!-- New Arrivals Grid -->
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-8 pt-16 sm:pt-20">
+      <div class="flex items-end justify-between pb-5 border-b border-[#E2DBD0] mb-8">
+        <div>
+          <span class="micro-label text-[#6E2620]">Click any photo to open its full detail page</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-normal mt-1">The New Season Edit</h2>
+        </div>
+        <a href="/collections.html" class="text-[11px] uppercase tracking-[0.2em] border-b border-[#11100F] pb-0.5 hover:text-[#6E2620]">Full Catalog</a>
+      </div>
+      <div id="home-products-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      await Vanya.mountHeaderAndFooter("home");
+      const [catsRes, prodsRes] = await Promise.all([
+        Vanya.apiFetch("/api/categories"),
+        Vanya.apiFetch("/api/products")
+      ]);
+      document.getElementById("home-categories-grid").innerHTML = catsRes.categories.map((c) => `
+        <a href="${c.page || '/collections.html?category=' + encodeURIComponent(c.name)}" class="group block">
+          <div class="aspect-[3/4] bg-[#EFEAE2] overflow-hidden mb-2.5">
+            <img src="${c.image}" alt="${Vanya.escapeHtml(c.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          </div>
+          <div class="font-editorial text-lg font-medium group-hover:text-[#6E2620] transition">${Vanya.escapeHtml(c.name)}</div>
+          <div class="text-[11px] text-[#6B655E] truncate">${Vanya.escapeHtml(c.tagline || "")}</div>
+        </a>
+      `).join("");
+      document.getElementById("home-products-grid").innerHTML = prodsRes.products.slice(0, 8).map(Vanya.renderProductCard).join("");
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Checkout &amp; Real UPI Payment — VANYA ATELIER</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="site-header"></div>
+  <main class="flex-1 max-w-[1200px] mx-auto w-full px-4 sm:px-8 pt-10">
+    <div class="pb-6 border-b border-[#E2DBD0] mb-8 flex items-end justify-between">
+      <div>
+        <span class="micro-label text-[#6E2620]">Real Encrypted Merchant UPI &amp; Bank Gateway</span>
+        <h1 class="font-editorial text-4xl font-normal mt-1">Shopping Bag &amp; Checkout</h1>
+      </div>
+      <a href="/collections.html" class="text-[11px] uppercase tracking-[0.18em] text-[#6B655E] hover:text-[#11100F]">← Continue Shopping</a>
+    </div>
+
+    <div id="checkout-root"></div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      await Vanya.mountHeaderAndFooter("checkout");
+      const root = document.getElementById("checkout-root");
+      const upiStatus = await Vanya.apiFetch("/api/payments/upi/status");
+      let promoCode = "";
+      let activeIntent = null;
+
+      function calcTotals(cart) {
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const discount = promoCode === "WELCOME10" ? Math.round(subtotal * 0.1) : 0;
+        const shipping = (subtotal - discount) >= 1999 || subtotal === 0 ? 0 : 149;
+        return { subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping) };
+      }
+
+      function render() {
+        const cart = Vanya.getCart();
+        if (cart.length === 0 && !activeIntent) {
+          root.innerHTML = `
+            <div class="bg-white border border-[#E2DBD0] p-14 text-center">
+              <h2 class="font-editorial text-3xl mb-2">Your shopping bag is empty</h2>
+              <p class="text-xs text-[#6B655E] mb-6">Add pieces from our collections to proceed to real UPI checkout.</p>
+              <a href="/collections.html" class="btn-primary px-7 py-3.5 inline-block">Explore Collections</a>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeIntent) {
+          root.innerHTML = `
+            <div class="max-w-2xl mx-auto bg-white border border-[#E2DBD0] p-6 sm:p-10 space-y-6">
+              <div class="flex items-center justify-between pb-4 border-b border-[#E2DBD0]">
+                <div>
+                  <span class="micro-label text-emerald-800">Encrypted Backend UPI Intent · AES-256-GCM</span>
+                  <h2 class="font-editorial text-3xl mt-1">Pay ${Vanya.formatINR(activeIntent.amount)} Directly to Merchant</h2>
+                </div>
+                <span class="text-xs font-mono bg-[#EFEAE2] px-3 py-1">${Vanya.escapeHtml(activeIntent.orderId)}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center bg-[#F7F4EF] border border-[#E2DBD0] p-5">
+                <div class="flex flex-col items-center">
+                  <canvas id="real-upi-qr" class="bg-white p-2 border border-[#E2DBD0]"></canvas>
+                  <span class="text-[10px] uppercase tracking-wider text-[#6B655E] mt-2">Scan with GPay / PhonePe / Paytm</span>
+                </div>
+                <div class="space-y-3 text-xs">
+                  <div><span class="text-[#6B655E] block">Payee Name</span><strong class="text-sm">${Vanya.escapeHtml(activeIntent.payeeName)}</strong></div>
+                  <div><span class="text-[#6B655E] block">Verified UPI ID</span><strong class="font-mono">${Vanya.escapeHtml(activeIntent.maskedUpi)}</strong></div>
+                  <div><span class="text-[#6B655E] block">Exact Amount</span><strong class="text-base text-[#6E2620]">${Vanya.formatINR(activeIntent.amount)}</strong></div>
+                  <a href="${activeIntent.upiUri}" class="btn-primary block text-center py-3 px-4">Open UPI App on Mobile</a>
+                </div>
+              </div>
+
+              ${activeIntent.merchantQrImage ? `
+                <details class="border border-[#E2DBD0] p-4 text-xs">
+                  <summary class="cursor-pointer font-medium">Or view Merchant's Uploaded Bank QR Image</summary>
+                  <img src="${activeIntent.merchantQrImage}" alt="Merchant Uploaded QR" class="mt-3 max-w-[220px] border border-[#E2DBD0]" />
+                </details>
+              ` : ""}
+
+              <form id="utr-form" class="space-y-3 pt-4 border-t border-[#E2DBD0]">
+                <label class="block micro-label text-[#11100F]">Step 2: Enter 12-Digit UPI UTR / Reference Number After Paying *</label>
+                <p class="text-xs text-[#6B655E]">Once you complete payment in GPay/PhonePe/Paytm, paste the 12-digit UTR number below so the merchant can verify and dispatch your order.</p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <input id="utr-input" type="text" required minlength="10" maxlength="22" placeholder="e.g. 634189021455" class="flex-1 px-4 py-3 text-sm font-mono bg-[#F7F4EF] border border-[#11100F]" />
+                  <button type="submit" class="btn-primary px-6 py-3">Submit UTR &amp; Confirm Order</button>
+                </div>
+              </form>
+            </div>
+          `;
+
+          if (window.QRCode) {
+            QRCode.toCanvas(document.getElementById("real-upi-qr"), activeIntent.upiUri, { width: 196, margin: 1 });
+          }
+
+          document.getElementById("utr-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+              const utrNumber = document.getElementById("utr-input").value.trim();
+              const res = await Vanya.apiFetch("/api/payments/upi/submit-utr", {
+                method: "POST",
+                body: JSON.stringify({
+                  orderId: activeIntent.orderId,
+                  txnRef: activeIntent.txnRef,
+                  utrNumber,
+                  paymentSignature: activeIntent.paymentSignature
+                })
+              });
+              Vanya.saveCart([]);
+              root.innerHTML = `
+                <div class="max-w-xl mx-auto bg-white border border-[#E2DBD0] p-10 text-center space-y-4">
+                  <div class="w-12 h-12 bg-emerald-900 text-[#F7F4EF] flex items-center justify-center mx-auto"><i data-lucide="check" class="w-6 h-6"></i></div>
+                  <span class="micro-label text-emerald-800">UTR Recorded · Sent to Merchant Verification</span>
+                  <h2 class="font-editorial text-3xl">Order ${Vanya.escapeHtml(res.order.id)} Placed</h2>
+                  <p class="text-xs text-[#6B655E]">UTR <strong class="font-mono text-[#11100F]">${Vanya.escapeHtml(res.order.utrNumber)}</strong> has been linked to your order (${Vanya.formatINR(res.order.total)}). You can track its status from your Account page.</p>
+                  <div class="flex justify-center gap-3 pt-2">
+                    <a href="/account.html" class="btn-primary px-6 py-3">View My Orders</a>
+                    <a href="/index.html" class="btn-outline px-6 py-3">Back to Store</a>
+                  </div>
+                </div>
+              `;
+              if (window.lucide) window.lucide.createIcons();
+            } catch (err) {
+              Vanya.showToast(err.message, "error");
+            }
+          });
+          return;
+        }
+
+        const totals = calcTotals(cart);
+        root.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-7 space-y-6">
+              ${!upiStatus.configured ? `
+                <div class="bg-[#6E2620]/10 border border-[#6E2620] p-5 text-xs space-y-2">
+                  <div class="font-semibold text-[#6E2620] uppercase tracking-wider">Merchant UPI Gateway Not Configured Yet</div>
+                  <p class="text-[#11100F]">No fake UPI ID is used. As the store owner, open <a href="/admin/upi-gateway.html" class="underline font-semibold">/admin/upi-gateway.html</a> to connect and encrypt your real UPI ID &amp; QR code first.</p>
+                </div>
+              ` : `
+                <div class="bg-emerald-950/5 border border-emerald-800/30 p-4 text-xs flex items-center justify-between">
+                  <div>
+                    <strong class="text-emerald-900">Verified Merchant UPI Connected:</strong> ${Vanya.escapeHtml(upiStatus.payeeName)} (<span class="font-mono">${Vanya.escapeHtml(upiStatus.maskedUpi)}</span>)
+                  </div>
+                  <span class="text-[10px] uppercase tracking-wider text-emerald-800 font-semibold">${Vanya.escapeHtml(upiStatus.encryptionAlg)}</span>
+                </div>
+              `}
+
+              <form id="shipping-form" class="bg-white border border-[#E2DBD0] p-6 sm:p-8 space-y-4">
+                <h2 class="micro-label pb-3 border-b border-[#E2DBD0]">Shipping &amp; Contact Details</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Full Name *</label><input id="c-name" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" /></div>
+                  <div><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Email *</label><input id="c-email" type="email" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" /></div>
+                  <div><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Phone *</label><input id="c-phone" type="tel" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" /></div>
+                  <div><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">PIN Code *</label><input id="c-pin" maxlength="6" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" /></div>
+                  <div class="sm:col-span-2"><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">City &amp; State *</label><input id="c-city" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" /></div>
+                  <div class="sm:col-span-2"><label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Full Delivery Address *</label><textarea id="c-addr" rows="2" required class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]"></textarea></div>
+                </div>
+                <button type="submit" ${!upiStatus.configured ? "disabled" : ""} class="w-full btn-primary py-4 disabled:opacity-40">
+                  Generate Real UPI QR &amp; Pay ${Vanya.formatINR(totals.total)}
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-5 bg-[#EFEAE2]/70 border border-[#E2DBD0] p-6 space-y-5 h-fit">
+              <h2 class="micro-label pb-3 border-b border-[#E2DBD0]">Bag Summary (${cart.reduce((s, i) => s + i.qty, 0)})</h2>
+              <div class="space-y-4">
+                ${cart.map((item, idx) => `
+                  <div class="flex gap-3 items-center">
+                    <img src="${item.image}" class="w-16 h-20 object-cover bg-white shrink-0" />
+                    <div class="flex-1 min-w-0">
+                      <div class="font-editorial text-base truncate">${Vanya.escapeHtml(item.name)}</div>
+                      <div class="text-[11px] text-[#6B655E]">Size: ${Vanya.escapeHtml(item.size)} · ${Vanya.formatINR(item.price)}</div>
+                      <div class="flex items-center gap-2 mt-1.5">
+                        <button type="button" data-dec="${idx}" class="px-2 border border-[#E2DBD0] bg-white text-xs">−</button>
+                        <span class="text-xs">${item.qty}</span>
+                        <button type="button" data-inc="${idx}" class="px-2 border border-[#E2DBD0] bg-white text-xs">+</button>
+                        <button type="button" data-rem="${idx}" class="text-[11px] text-[#6E2620] ml-auto">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+              <form id="promo-form" class="flex border border-[#E2DBD0] bg-white">
+                <input id="promo-in" value="${Vanya.escapeHtml(promoCode)}" placeholder="Promo (WELCOME10)" class="flex-1 px-3 py-2 text-xs uppercase focus:outline-none" />
+                <button type="submit" class="px-4 py-2 bg-[#11100F] text-[#F7F4EF] text-[10px] uppercase tracking-wider">Apply</button>
+              </form>
+              <div class="space-y-1.5 text-xs pt-2 border-t border-[#E2DBD0]">
+                <div class="flex justify-between text-[#6B655E]"><span>Subtotal</span><span>${Vanya.formatINR(totals.subtotal)}</span></div>
+                ${totals.discount ? `<div class="flex justify-between text-emerald-800"><span>WELCOME10</span><span>−${Vanya.formatINR(totals.discount)}</span></div>` : ""}
+                <div class="flex justify-between text-[#6B655E]"><span>Express Shipping</span><span>${totals.shipping === 0 ? "Complimentary" : Vanya.formatINR(totals.shipping)}</span></div>
+                <div class="flex justify-between text-base font-semibold pt-2 border-t border-[#E2DBD0]"><span>Total Payable</span><span>${Vanya.formatINR(totals.total)}</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll("[data-inc]").forEach((b) => b.addEventListener("click", () => { cart[b.dataset.inc].qty += 1; Vanya.saveCart(cart); render(); }));
+        root.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => { cart[b.dataset.dec].qty -= 1; if (cart[b.dataset.dec].qty <= 0) cart.splice(b.dataset.dec, 1); Vanya.saveCart(cart); render(); }));
+        root.querySelectorAll("[data-rem]").forEach((b) => b.addEventListener("click", () => { cart.splice(b.dataset.rem, 1); Vanya.saveCart(cart); render(); }));
+        document.getElementById("promo-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          promoCode = document.getElementById("promo-in").value.trim().toUpperCase();
+          render();
+        });
+        document.getElementById("shipping-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            activeIntent = await Vanya.apiFetch("/api/payments/upi/create-intent", {
+              method: "POST",
+              body: JSON.stringify({
+                items: cart.map((i) => ({ productId: i.productId, size: i.size, qty: i.qty })),
+                promoCode,
+                customer: {
+                  name: document.getElementById("c-name").value.trim(),
+                  email: document.getElementById("c-email").value.trim(),
+                  phone: document.getElementById("c-phone").value.trim(),
+                  pin: document.getElementById("c-pin").value.trim(),
+                  city: document.getElementById("c-city").value.trim(),
+                  address: document.getElementById("c-addr").value.trim()
+                }
+              })
+            });
+            render();
+          } catch (err) {
+            Vanya.showToast(err.message, "error");
+          }
+        });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live AR Suit &amp; Dress Filter — VANYA ATELIER</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-[#0B0A0A] text-[#F7F4EF] min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="px-4 sm:px-6 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#11100F]">
+    <div class="flex items-center gap-3 min-w-0">
+      <a id="back-pdp-link" href="/collections.html" class="p-2 border border-white/15 hover:border-white transition"><i data-lucide="arrow-left" class="w-4 h-4"></i></a>
+      <div class="min-w-0">
+        <div class="micro-label text-[#9E7B4F] flex items-center gap-2">
+          <span id="tracking-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="tracking-status">Initializing MediaPipe Body Pose Tracker...</span>
+        </div>
+        <h1 id="garment-title" class="font-editorial text-xl truncate">AR Suit &amp; Dress Camera Filter</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="toggle-skeleton-btn" type="button" class="px-3 py-1.5 border border-white/20 hover:border-white text-[10px] uppercase tracking-wider">Pose Points</button>
+      <button id="capture-btn" type="button" class="px-4 py-1.5 bg-[#F7F4EF] text-[#11100F] text-[10px] uppercase tracking-[0.18em] font-semibold">Capture</button>
+    </div>
+  </header>
+
+  <!-- Live Pose-Tracked Canvas Stage -->
+  <main class="flex-1 relative flex items-center justify-center overflow-hidden bg-black">
+    <video id="cam-video" autoplay playsinline muted class="hidden"></video>
+    <canvas id="ar-canvas" class="max-w-full max-h-[76vh] w-auto h-auto object-contain"></canvas>
+
+    <!-- Permission / Status Overlay -->
+    <div id="cam-prompt" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/85 p-6 text-center z-10">
+      <i data-lucide="camera" class="w-10 h-10 text-[#9E7B4F] mb-3"></i>
+      <h2 class="font-editorial text-2xl mb-2">Enable Camera for Live Body-Tracked Dress Filter</h2>
+      <p id="cam-err-text" class="text-xs text-stone-400 max-w-md mb-5">Our MediaPipe Pose Landmarker detects your shoulders and hips in real time so the chosen garment tracks, scales, and tilts with your body—just like a Snapchat filter.</p>
+      <button id="start-cam-btn" type="button" class="px-6 py-3 bg-[#F7F4EF] text-[#11100F] text-xs uppercase tracking-[0.2em] font-semibold">Allow Camera &amp; Start Filter</button>
+    </div>
+  </main>
+
+  <!-- Snapchat-Style Bottom Garment Filter Carousel + Fit Fine-Tune -->
+  <footer class="bg-[#141312] border-t border-white/10 p-4 space-y-3">
+    <div class="max-w-4xl mx-auto flex items-center gap-3 overflow-x-auto no-scrollbar pb-1" id="lens-carousel"></div>
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4 text-[11px] text-stone-300">
+      <label class="flex items-center gap-2">Width Fit <input id="fit-scale" type="range" min="110" max="240" value="165" class="w-28" /></label>
+      <label class="flex items-center gap-2">Vertical <input id="fit-y" type="range" min="-25" max="25" value="-5" class="w-28" /></label>
+      <a id="buy-this-btn" href="/checkout.html" class="px-5 py-2 bg-[#6E2620] hover:bg-[#521A15] text-[#F7F4EF] text-[10px] uppercase tracking-[0.2em] font-semibold">Buy This Piece</a>
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script type="module">
+    import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    const params = new URLSearchParams(location.search);
+    let currentId = params.get("id") || "VN-101";
+    let products = [];
+    let currentProduct = null;
+    const garmentImg = new Image();
+    garmentImg.crossOrigin = "anonymous";
+
+    let poseLandmarker = null;
+    let showSkeleton = false;
+    let smooth = null; // EMA smoothed landmarks for jitter-free Snapchat feel
+    let lastVideoTime = -1;
+    let running = false;
+
+    const video = document.getElementById("cam-video");
+    const canvas = document.getElementById("ar-canvas");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("tracking-status");
+    const statusDot = document.getElementById("tracking-dot");
+
+    function selectProduct(prod) {
+      currentProduct = prod;
+      currentId = prod.id;
+      document.getElementById("garment-title").textContent = `${prod.name} (${Vanya.formatINR(prod.price)})`;
+      document.getElementById("back-pdp-link").href = `/product.html?id=${encodeURIComponent(prod.id)}`;
+      document.getElementById("buy-this-btn").onclick = (e) => {
+        e.preventDefault();
+        Vanya.addToCart(prod, prod.sizes?.[0] || "M");
+        location.href = "/checkout.html";
+      };
+      garmentImg.src = prod.cutoutImage || prod.image;
+      if (prod.arAnchor) {
+        document.getElementById("fit-scale").value = Math.round((prod.arAnchor.widthScale || 1.65) * 100);
+      }
+      renderCarousel();
+    }
+
+    function renderCarousel() {
+      const el = document.getElementById("lens-carousel");
+      el.innerHTML = products.map((p) => `
+        <button type="button" data-lens="${p.id}" class="shrink-0 flex items-center gap-2.5 px-2.5 py-1.5 border transition ${p.id === currentId ? "border-[#9E7B4F] bg-white/10" : "border-white/10 hover:border-white/30"}">
+          <img src="${p.image}" alt="${Vanya.escapeHtml(p.name)}" class="w-9 h-12 object-cover" />
+          <div class="text-left">
+            <div class="text-xs font-medium max-w-[120px] truncate">${Vanya.escapeHtml(p.name)}</div>
+            <div class="text-[10px] text-stone-400">${Vanya.formatINR(p.price)}</div>
+          </div>
+        </button>
+      `).join("");
+      el.querySelectorAll("[data-lens]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const found = products.find((x) => x.id === b.dataset.lens);
+          if (found) selectProduct(found);
+        });
+      });
+    }
+
+    async function initPoseTracker() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1
+        });
+        statusText.textContent = "Body Pose AI Ready — Stand in front of camera";
+        statusDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      } catch (err) {
+        statusText.textContent = "Pose AI CDN offline — Manual camera mode active";
+        statusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+      }
+    }
+
+    async function startCamera() {
+      document.getElementById("cam-prompt").classList.add("hidden");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 1280 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        canvas.width = video.videoWidth || 720;
+        canvas.height = video.videoHeight || 960;
+        running = true;
+        requestAnimationFrame(renderFrame);
+      } catch (err) {
+        document.getElementById("cam-prompt").classList.remove("hidden");
+        document.getElementById("cam-err-text").textContent = "Camera permission was denied or no camera device was found. Please allow camera access in your browser bar and tap Retry.";
+      }
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function renderFrame(now) {
+      if (!running) return;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Mirror camera feed for natural Snapchat selfie mirror feel
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.restore();
+
+      let poseFound = false;
+      if (poseLandmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const result = poseLandmarker.detectForVideo(video, now);
+        if (result.landmarks && result.landmarks.length > 0) {
+          const lm = result.landmarks[0];
+          // Mirror X coordinates to match mirrored video
+          const ls = { x: (1 - lm[11].x) * w, y: lm[11].y * h, v: lm[11].visibility ?? 1 };
+          const rs = { x: (1 - lm[12].x) * w, y: lm[12].y * h, v: lm[12].visibility ?? 1 };
+          const lh = { x: (1 - lm[23].x) * w, y: lm[23].y * h, v: lm[23].visibility ?? 1 };
+          const rh = { x: (1 - lm[24].x) * w, y: lm[24].y * h, v: lm[24].visibility ?? 1 };
+
+          if (ls.v > 0.35 && rs.v > 0.35) {
+            poseFound = true;
+            if (!smooth) smooth = { ls, rs, lh, rh };
+            else {
+              const alpha = 0.32;
+              ["ls", "rs", "lh", "rh"].forEach((k) => {
+                const target = { ls, rs, lh, rh }[k];
+                smooth[k].x = lerp(smooth[k].x, target.x, alpha);
+                smooth[k].y = lerp(smooth[k].y, target.y, alpha);
+              });
+            }
+          }
+        }
+      }
+
+      if (poseFound && smooth && garmentImg.complete && garmentImg.naturalWidth > 0) {
+        statusText.textContent = "Body Locked — Dress Tracking Your Movement";
+        statusDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+
+        const shoulderMidX = (smooth.ls.x + smooth.rs.x) / 2;
+        const shoulderMidY = (smooth.ls.y + smooth.rs.y) / 2;
+        const hipMidX = (smooth.lh.x + smooth.rh.x) / 2;
+        const hipMidY = (smooth.lh.y + smooth.rh.y) / 2;
+
+        const shoulderWidth = Math.hypot(smooth.rs.x - smooth.ls.x, smooth.rs.y - smooth.ls.y);
+        const torsoHeight = Math.max(shoulderWidth * 1.15, Math.hypot(hipMidX - shoulderMidX, hipMidY - shoulderMidY));
+        const angle = Math.atan2(smooth.rs.y - smooth.ls.y, smooth.rs.x - smooth.ls.x);
+
+        const widthFactor = Number(document.getElementById("fit-scale").value) / 100;
+        const yAdj = Number(document.getElementById("fit-y").value) / 100;
+        const aspect = garmentImg.naturalHeight / Math.max(1, garmentImg.naturalWidth);
+
+        const drawW = shoulderWidth * widthFactor;
+        const drawH = Math.max(torsoHeight * 1.85, drawW * aspect);
+
+        ctx.save();
+        ctx.translate(shoulderMidX, shoulderMidY + torsoHeight * yAdj);
+        ctx.rotate(angle);
+        ctx.drawImage(garmentImg, -drawW / 2, -drawH * 0.08, drawW, drawH);
+        ctx.restore();
+
+        if (showSkeleton) {
+          ctx.fillStyle = "#34D399";
+          [smooth.ls, smooth.rs, smooth.lh, smooth.rh].forEach((pt) => {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+      } else if (!poseFound) {
+        statusText.textContent = "Step back slightly so your shoulders are visible";
+        statusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    document.getElementById("toggle-skeleton-btn").addEventListener("click", () => { showSkeleton = !showSkeleton; });
+    document.getElementById("start-cam-btn").addEventListener("click", startCamera);
+    document.getElementById("capture-btn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/jpeg", 0.92);
+      a.download = `vanya-ar-fit-${currentId}.jpg`;
+      a.click();
+    });
+
+    (async function boot() {
+      if (window.lucide) window.lucide.createIcons();
+      const res = await Vanya.apiFetch("/api/products");
+      products = res.products;
+      const initial = products.find((p) => p.id === currentId) || products[0];
+      if (initial) selectProduct(initial);
+      await initPoseTracker();
+      await startCamera();
+    })();
+  </script>
+</body>
+</html>

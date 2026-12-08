@@ -1,0 +1,13 @@
+# Runtime data and secrets (regenerated on first boot)
+data/
+.env
+*.enc.json
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,55 @@
+:root {
+  --bone: #F7F4EF;
+  --parchment: #EFEAE2;
+  --hairline: #E2DBD0;
+  --obsidian: #11100F;
+  --ash: #6B655E;
+  --oxblood: #6E2620;
+  --oxblood-dark: #521A15;
+  --brass: #9E7B4F;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bone);
+  color: var(--obsidian);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+.font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+.micro-label {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.editorial-img { transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
+.editorial-card:hover .editorial-img { transform: scale(1.045); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.btn-primary {
+  background: var(--obsidian);
+  color: var(--bone);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+.btn-primary:hover { background: var(--oxblood); }
+
+.btn-outline {
+  border: 1px solid var(--obsidian);
+  color: var(--obsidian);
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.btn-outline:hover { background: var(--obsidian); color: var(--bone); }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — VANYA ATELIER</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="site-header"></div>
+  <main class="flex-1 flex items-center justify-center px-4 py-14">
+    <div class="w-full max-w-md bg-white border border-[#E2DBD0] p-8 sm:p-10 space-y-6">
+      <div>
+        <span class="micro-label text-[#6E2620]">Client Registration</span>
+        <h1 class="font-editorial text-4xl font-normal mt-1">Create Account</h1>
+        <p class="text-xs text-[#6B655E] mt-1">Passwords are salted &amp; hashed with Node.js scrypt on the server.</p>
+      </div>
+
+      <form id="signup-form" class="space-y-4">
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Full Name *</label>
+          <input id="name" type="text" required placeholder="Ananya Reddy" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Email Address *</label>
+          <input id="email" type="email" required placeholder="ananya@example.com" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Mobile Number</label>
+          <input id="phone" type="tel" placeholder="+91 98480 12345" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Password (min 6 chars) *</label>
+          <input id="password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0]" />
+        </div>
+        <button type="submit" class="w-full btn-primary py-3.5">Create Account &amp; Sign In</button>
+      </form>
+
+      <p class="text-xs text-center text-[#6B655E]">
+        Already have an account? <a href="/signin.html" class="text-[#11100F] underline font-medium">Sign in</a>
+      </p>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      await Vanya.mountHeaderAndFooter("signup");
+      document.getElementById("signup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await Vanya.apiFetch("/api/auth/signup", {
+            method: "POST",
+            body: JSON.stringify({
+              name: document.getElementById("name").value.trim(),
+              email: document.getElementById("email").value.trim(),
+              phone: document.getElementById("phone").value.trim(),
+              password: document.getElementById("password").value
+            })
+          });
+          Vanya.setPwaJwt(res.pwaJwt);
+          location.href = "/account.html";
+        } catch (err) {
+          Vanya.showToast(err.message, "error");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
