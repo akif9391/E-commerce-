@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Collections — VANYA ATELIER</title>
   <link rel="manifest" href="/manifest.json" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
   <div id="site-header"></div>
-  <main class="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-8 pt-10">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2DBD0] mb-8">
+  <main class="vn-container">
+    <div class="vn-pagehead vn-pagehead-row">
       <div>
-        <span class="micro-label text-[#6E2620]">Complete Archive</span>
-        <h1 id="page-title" class="font-editorial text-4xl sm:text-5xl font-normal mt-1">All Collections</h1>
+        <span class="micro-label micro-label--accent">Complete Catalog</span>
+        <h1 id="page-title">All Collections</h1>
       </div>
-      <div class="flex flex-wrap gap-3">
-        <input id="f-search" type="search" placeholder="Search fabric, style, merchant..." class="px-3.5 py-2 text-xs bg-white border border-[#E2DBD0] focus:outline-none focus:border-[#11100F] w-56" />
-        <select id="f-category" class="px-3.5 py-2 text-xs bg-white border border-[#E2DBD0]"></select>
-        <select id="f-sort" class="px-3.5 py-2 text-xs bg-white border border-[#E2DBD0]">
+      <div class="vn-flex vn-gap-sm" style="flex-wrap:wrap">
+        <input id="f-search" type="search" placeholder="Search fabric, style, merchant..." class="vn-input" style="width:220px" />
+        <select id="f-category" class="vn-select" style="width:auto"></select>
+        <select id="f-sort" class="vn-select" style="width:auto">
           <option value="featured">Sort: Featured</option>
           <option value="newest">Sort: Newest</option>
           <option value="price-asc">Price: Low to High</option>
@@ -29,7 +28,7 @@
         </select>
       </div>
     </div>
-    <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6"></div>
+    <div id="catalog-grid" class="vn-grid"></div>
   </main>
   <div id="site-footer"></div>
   <script src="/js/common.js"></script>
@@ -41,6 +40,7 @@
       const catSel = document.getElementById("f-category");
       catSel.innerHTML = `<option value="All">All Categories</option>` + cats.map((c) => `<option value="${Vanya.escapeHtml(c.name)}">${Vanya.escapeHtml(c.name)}</option>`).join("");
       if (params.get("category")) catSel.value = params.get("category");
+      if (params.get("search")) document.getElementById("f-search").value = params.get("search");
 
       async function load() {
         const q = new URLSearchParams({
@@ -48,11 +48,14 @@
           search: document.getElementById("f-search").value,
           sort: document.getElementById("f-sort").value
         });
-        document.getElementById("page-title").textContent = catSel.value === "All" ? "All Collections" : catSel.value;
+        const searchTerm = document.getElementById("f-search").value.trim();
+        document.getElementById("page-title").textContent = searchTerm
+          ? `Results for "${searchTerm}"`
+          : (catSel.value === "All" ? "All Collections" : catSel.value);
         const { products } = await Vanya.apiFetch(`/api/products?${q.toString()}`);
         document.getElementById("catalog-grid").innerHTML = products.length
           ? products.map(Vanya.renderProductCard).join("")
-          : `<div class="col-span-full py-16 text-center text-sm text-[#6B655E]">No garments matched your filter.</div>`;
+          : `<div class="vn-empty" style="grid-column:1/-1">No garments matched your filter.</div>`;
         if (window.lucide) window.lucide.createIcons();
       }
       catSel.addEventListener("change", load);

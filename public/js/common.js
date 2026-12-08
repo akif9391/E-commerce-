@@ -69,46 +69,60 @@
     if (!stack) {
       stack = document.createElement("div");
       stack.id = "vanya-toast-stack";
-      stack.className = "fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm";
+      stack.className = "vn-toast-stack";
       document.body.appendChild(stack);
     }
     const div = document.createElement("div");
-    div.className = `${type === "error" ? "bg-[#6E2620]" : "bg-[#11100F]"} text-[#F7F4EF] px-4 py-3 text-xs tracking-wide shadow-xl border border-white/10`;
+    div.className = "vn-toast" + (type === "error" ? " vn-toast--error" : "");
     div.textContent = msg;
     stack.appendChild(div);
     setTimeout(() => div.remove(), 3400);
   }
 
+  function renderRating(p) {
+    const r = Number(p.rating);
+    if (!r) return "";
+    return `<span class="vn-rating">★ ${r.toFixed(1)}</span>`;
+  }
+
   function renderProductCard(p) {
     const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
     return `
-      <article class="editorial-card group flex flex-col">
-        <div class="relative aspect-[3/4] bg-[#EFEAE2] overflow-hidden">
-          <a href="/product.html?id=${encodeURIComponent(p.id)}" class="block w-full h-full">
-            <img src="${p.image}" alt="${escapeHtml(p.name)}" class="editorial-img w-full h-full object-cover" />
+      <article class="vn-card">
+        <div class="vn-card-media">
+          <a href="/product.html?id=${encodeURIComponent(p.id)}" >
+            <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy" />
           </a>
-          ${p.badge ? `<span class="absolute top-3 left-3 bg-[#F7F4EF]/95 text-[#11100F] px-2.5 py-1 text-[9px] uppercase tracking-[0.2em] font-medium">${escapeHtml(p.badge)}</span>` : ""}
-          <a href="/tryon.html?id=${encodeURIComponent(p.id)}" title="Open Camera Suit Filter" class="absolute bottom-3 right-3 w-9 h-9 bg-[#11100F]/90 hover:bg-[#6E2620] text-[#F7F4EF] flex items-center justify-center transition">
+          ${p.badge ? `<span class="vn-card-badge">${escapeHtml(p.badge)}</span>` : ""}
+          <a href="/tryon.html?id=${encodeURIComponent(p.id)}" title="Open Camera Try-On" class="vn-card-tryon">
             <i data-lucide="camera" class="w-4 h-4"></i>
           </a>
         </div>
-        <div class="pt-3.5 flex-1 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#6B655E]">
-              <span>${escapeHtml(p.category)}</span>
-              <span>${escapeHtml(p.deliveryDays || "2–3 Days")}</span>
-            </div>
-            <a href="/product.html?id=${encodeURIComponent(p.id)}" class="block font-editorial text-lg sm:text-[19px] font-medium text-[#11100F] hover:text-[#6E2620] leading-snug mt-1 transition">${escapeHtml(p.name)}</a>
+        <div class="vn-card-body">
+          <div class="vn-card-brand">${escapeHtml(p.brand || "Vanya Atelier")}</div>
+          <a href="/product.html?id=${encodeURIComponent(p.id)}" class="vn-card-name">${escapeHtml(p.name)}</a>
+          <div class="vn-card-meta">
+            ${renderRating(p)}
+            <span class="vn-card-delivery">${escapeHtml(p.deliveryDays || "2-3 days")}</span>
           </div>
-          <div class="flex items-baseline gap-2.5 mt-2">
-            <span class="text-sm font-medium">${formatINR(p.price)}</span>
-            ${p.mrp > p.price ? `<span class="text-xs text-[#6B655E] line-through">${formatINR(p.mrp)}</span>` : ""}
-            ${disc > 0 ? `<span class="text-[10px] uppercase tracking-wider text-[#6E2620] font-semibold ml-auto">${disc}% Off</span>` : ""}
+          <div class="vn-price-row">
+            <span class="vn-price">${formatINR(p.price)}</span>
+            ${p.mrp > p.price ? `<span class="vn-mrp">${formatINR(p.mrp)}</span>` : ""}
+            ${disc > 0 ? `<span class="vn-off">(${disc}% OFF)</span>` : ""}
           </div>
         </div>
       </article>
     `;
   }
+
+  const NAV_LINKS = [
+    ["home", "Home", "/index.html"],
+    ["collections", "Collections", "/collections.html"],
+    ["ethnic", "Ethnic", "/ethnic.html"],
+    ["sarees", "Sarees", "/sarees.html"],
+    ["western", "Western", "/western.html"],
+    ["tryon", "AR Try-On", "/tryon.html?id=VN-101"]
+  ];
 
   async function mountHeaderAndFooter(activePage) {
     let user = null;
@@ -117,49 +131,37 @@
       if (me.authenticated) user = me.user;
     } catch (e) {}
 
+    const searchQ = new URLSearchParams(location.search).get("search") || "";
+
     const headerEl = document.getElementById("site-header");
     if (headerEl) {
       headerEl.innerHTML = `
-        <div class="bg-[#11100F] text-[#F7F4EF] py-2 px-4 text-center text-[10px] tracking-[0.16em] uppercase">
-          Complimentary Express Delivery Above ₹1,999 · Real Direct UPI &amp; Bank Checkout · Code: WELCOME10
-        </div>
-        <header class="sticky top-0 z-40 bg-[#F7F4EF]/95 backdrop-blur-md border-b border-[#E2DBD0]">
-          <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-            <nav class="hidden md:flex items-center gap-6 flex-1">
-              <a href="/index.html" class="text-[11px] uppercase tracking-[0.2em] pb-0.5 border-b ${activePage === "home" ? "border-[#11100F] font-semibold" : "border-transparent text-[#6B655E] hover:text-[#11100F]"}">Home</a>
-              <a href="/collections.html" class="text-[11px] uppercase tracking-[0.2em] pb-0.5 border-b ${activePage === "collections" ? "border-[#11100F] font-semibold" : "border-transparent text-[#6B655E] hover:text-[#11100F]"}">Collections</a>
-              <a href="/ethnic.html" class="text-[11px] uppercase tracking-[0.2em] pb-0.5 border-b ${activePage === "ethnic" ? "border-[#11100F] font-semibold" : "border-transparent text-[#6B655E] hover:text-[#11100F]"}">Ethnic</a>
-              <a href="/sarees.html" class="text-[11px] uppercase tracking-[0.2em] pb-0.5 border-b ${activePage === "sarees" ? "border-[#11100F] font-semibold" : "border-transparent text-[#6B655E] hover:text-[#11100F]"}">Sarees</a>
-              <a href="/western.html" class="text-[11px] uppercase tracking-[0.2em] pb-0.5 border-b ${activePage === "western" ? "border-[#11100F] font-semibold" : "border-transparent text-[#6B655E] hover:text-[#11100F]"}">Western</a>
-            </nav>
-
-            <a href="/index.html" class="text-center shrink-0">
-              <span class="font-editorial text-2xl sm:text-3xl font-medium tracking-[0.22em] uppercase block leading-none">VANYA</span>
-              <span class="text-[9px] uppercase tracking-[0.38em] text-[#6B655E] block mt-1">Atelier</span>
+        <div class="vn-topstrip">Free express delivery above ₹1,999 · Direct UPI checkout · Code WELCOME10</div>
+        <header class="vn-header">
+          <div class="vn-container vn-header-bar">
+            <a href="/index.html" class="vn-logo">
+              <span class="vn-logo-name">VANYA</span>
+              <span class="vn-logo-sub">Atelier</span>
             </a>
-
-            <div class="flex items-center justify-end gap-4 flex-1">
+            <form class="vn-search" action="/collections.html" method="get" role="search">
+              <input type="search" name="search" value="${escapeHtml(searchQ)}" placeholder="Search kurtas, sarees, fabrics..." aria-label="Search products" />
+              <button type="submit" aria-label="Search"><i data-lucide="search" class="w-4 h-4"></i></button>
+            </form>
+            <div class="vn-header-actions">
               ${user
-                ? `<a href="/account.html" class="text-[11px] uppercase tracking-[0.16em] text-[#11100F] hover:text-[#6E2620] inline-flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4"></i><span class="hidden sm:inline">${escapeHtml(user.name.split(" ")[0])}</span></a>`
-                : `<a href="/signin.html" class="text-[11px] uppercase tracking-[0.16em] text-[#11100F] hover:text-[#6E2620]">Sign In</a>
-                   <a href="/signup.html" class="hidden sm:inline text-[11px] uppercase tracking-[0.16em] px-3 py-1.5 border border-[#11100F] hover:bg-[#11100F] hover:text-[#F7F4EF] transition">Sign Up</a>`
+                ? `<a href="/account.html" class="vn-header-action"><i data-lucide="user" class="w-4 h-4"></i><span class="vn-hide-mobile">${escapeHtml(user.name.split(" ")[0])}</span></a>`
+                : `<a href="/signin.html" class="vn-header-action"><i data-lucide="user" class="w-4 h-4"></i>Sign In</a>`
               }
-              <a href="/checkout.html" class="relative inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] hover:text-[#6E2620]">
+              <a href="/checkout.html" class="vn-header-action">
                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">Bag</span>
-                <span data-cart-count class="hidden min-w-[18px] h-[18px] px-1 bg-[#11100F] text-[#F7F4EF] text-[10px] flex items-center justify-center">0</span>
+                <span class="vn-hide-mobile">Bag</span>
+                <span data-cart-count class="vn-cart-badge hidden">0</span>
               </a>
             </div>
           </div>
-          <!-- Mobile Page Links Strip -->
-          <div class="md:hidden flex items-center gap-5 overflow-x-auto no-scrollbar px-4 py-2 border-t border-[#E2DBD0] text-[10px] uppercase tracking-[0.18em]">
-            <a href="/index.html">Home</a>
-            <a href="/collections.html">All</a>
-            <a href="/ethnic.html">Ethnic</a>
-            <a href="/sarees.html">Sarees</a>
-            <a href="/western.html">Western</a>
-            <a href="/tryon.html?id=VN-101">AR Try-On</a>
-          </div>
+          <nav class="vn-container vn-nav no-scrollbar">
+            ${NAV_LINKS.map(([key, label, href]) => `<a href="${href}" class="${activePage === key ? "active" : ""}">${label}</a>`).join("")}
+          </nav>
         </header>
       `;
     }
@@ -167,38 +169,42 @@
     const footerEl = document.getElementById("site-footer");
     if (footerEl) {
       footerEl.innerHTML = `
-        <footer class="bg-[#11100F] text-[#F7F4EF]/90 mt-20">
-          <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10 border-b border-white/10">
+        <footer class="vn-footer">
+          <div class="vn-container vn-footer-grid">
             <div>
-              <div class="font-editorial text-3xl tracking-[0.22em] uppercase">VANYA</div>
-              <p class="text-xs text-stone-400 mt-3 leading-relaxed">Handloom Indian &amp; contemporary womenswear with real-time MediaPipe AR Camera Fitting and encrypted direct UPI checkout.</p>
+              <div class="vn-footer-brand">VANYA</div>
+              <p class="vn-small" style="max-width:280px;margin-top:10px">Handloom Indian and contemporary womenswear with live AR camera try-on and encrypted direct UPI checkout.</p>
             </div>
             <div>
-              <h3 class="micro-label text-stone-400 mb-3">Shop Pages</h3>
-              <ul class="space-y-2 text-xs text-stone-300">
-                <li><a href="/collections.html" class="hover:text-white">All Collections</a></li>
-                <li><a href="/ethnic.html" class="hover:text-white">Ethnic &amp; Kurtas</a></li>
-                <li><a href="/sarees.html" class="hover:text-white">Sarees &amp; Drapes</a></li>
-                <li><a href="/western.html" class="hover:text-white">Western &amp; Co-ords</a></li>
+              <h3>Shop</h3>
+              <ul>
+                <li><a href="/collections.html">All Collections</a></li>
+                <li><a href="/ethnic.html">Ethnic &amp; Kurtas</a></li>
+                <li><a href="/sarees.html">Sarees &amp; Drapes</a></li>
+                <li><a href="/western.html">Western &amp; Co-ords</a></li>
               </ul>
             </div>
             <div>
-              <h3 class="micro-label text-stone-400 mb-3">Account &amp; Auth</h3>
-              <ul class="space-y-2 text-xs text-stone-300">
-                <li><a href="/signin.html" class="hover:text-white">Sign In (Cookie / JWT / OPID)</a></li>
-                <li><a href="/signup.html" class="hover:text-white">Create Account</a></li>
-                <li><a href="/account.html" class="hover:text-white">My Orders &amp; Sessions</a></li>
-                <li><a href="/checkout.html" class="hover:text-white">Bag &amp; UPI Checkout</a></li>
+              <h3>Account</h3>
+              <ul>
+                <li><a href="/signin.html">Sign In</a></li>
+                <li><a href="/signup.html">Create Account</a></li>
+                <li><a href="/account.html">My Orders</a></li>
+                <li><a href="/checkout.html">Bag &amp; Checkout</a></li>
               </ul>
             </div>
             <div>
-              <h3 class="micro-label text-stone-400 mb-3">Atelier Studio</h3>
-              <p class="text-xs text-stone-400 leading-relaxed">Road No. 12, Banjara Hills<br/>Hyderabad, Telangana 500034<br/>+91 40 2335 8810</p>
+              <h3>Atelier Studio</h3>
+              <ul>
+                <li>Road No. 12, Banjara Hills</li>
+                <li>Hyderabad, Telangana 500034</li>
+                <li>+91 40 2335 8810</li>
+              </ul>
             </div>
           </div>
-          <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-500">
+          <div class="vn-container vn-footer-bottom">
             <span>© 2026 Vanya Atelier Pvt. Ltd. · Progressive Web App</span>
-            <a href="/admin/login.html" class="text-stone-500 hover:text-stone-300 text-[10px] uppercase tracking-[0.18em]">Merchant / Admin Portal</a>
+            <a href="/admin/login.html">Merchant / Admin Portal</a>
           </div>
         </footer>
       `;

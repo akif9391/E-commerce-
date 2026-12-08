@@ -3,76 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encrypted Merchant UPI &amp; Gateway Vault — VANYA ATELIER</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <title>UPI &amp; Payment Vault — VANYA ATELIER Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="bg-[#141312] text-[#F7F4EF] min-h-screen flex flex-col lg:flex-row" style="font-family:Inter,sans-serif">
-  <div id="admin-sidebar"></div>
-  <main class="flex-1 p-6 sm:p-10 max-w-5xl">
-    <div class="pb-6 border-b border-white/10 mb-6">
-      <div class="text-[10px] uppercase tracking-[0.22em] text-[#9E7B4F]">AES-256-GCM Encrypted Payment Vault</div>
-      <h1 class="text-3xl mt-1" style="font-family:'Cormorant Garamond',serif">Connect Your Real UPI ID, QR &amp; Gateway</h1>
-      <p class="text-xs text-stone-400 mt-1">Insert your real UPI ID and Bank QR below. The server validates your NPCI VPA format, encrypts it at rest with AES-256-GCM, and routes all checkout payments directly to your UPI/Bank.</p>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <form id="upi-form" class="lg:col-span-7 bg-[#1B1918] border border-white/10 p-6 space-y-4">
-        <div class="text-[10px] uppercase tracking-[0.18em] text-[#9E7B4F] pb-2 border-b border-white/10">1. Direct-to-Bank UPI Configuration (0% Fee)</div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Your Real UPI ID (VPA) *</label>
-          <input id="upi-id" type="text" required placeholder="e.g. yourshop@okaxis or 9848012345@ybl" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm font-mono text-white focus:outline-none focus:border-[#9E7B4F]" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Registered Payee / Store Name *</label>
-            <input id="payee-name" type="text" required placeholder="e.g. Vanya Boutique" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Linked Bank Name</label>
-            <input id="bank-name" type="text" placeholder="e.g. HDFC Bank / SBI" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Upload Your Bank / GPay / PhonePe QR Image (Optional)</label>
-          <input id="qr-file" type="file" accept="image/*" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-white/10 file:text-white" />
-        </div>
-
-        <div class="pt-4 border-t border-white/10 space-y-3">
-          <div class="text-[10px] uppercase tracking-[0.18em] text-[#9E7B4F]">2. Optional Razorpay API Keys (Encrypted at Rest)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="rzp-key" type="text" placeholder="rzp_live_... (optional)" class="px-3.5 py-2.5 bg-black/50 border border-white/15 text-xs font-mono text-white" />
-            <input id="rzp-secret" type="password" placeholder="Razorpay Secret (optional)" class="px-3.5 py-2.5 bg-black/50 border border-white/15 text-xs font-mono text-white" />
-          </div>
-        </div>
-
-        <button type="submit" class="w-full py-3.5 bg-[#9E7B4F] hover:bg-amber-700 text-[#11100F] text-[11px] uppercase tracking-[0.2em] font-semibold">
-          Verify, Encrypt (AES-256-GCM) &amp; Connect UPI
-        </button>
-      </form>
-
-      <!-- Live Verification & Encryption Inspector -->
-      <div class="lg:col-span-5 bg-[#1B1918] border border-white/10 p-6 space-y-4">
-        <div class="text-[10px] uppercase tracking-[0.18em] text-stone-400 pb-2 border-b border-white/10">Vault Status &amp; Live Scannable QR</div>
-        <div id="vault-status" class="text-xs text-stone-400">Checking encrypted vault...</div>
-        <div class="flex flex-col items-center bg-black/40 p-4 border border-white/10">
-          <canvas id="verify-qr" class="bg-white p-2"></canvas>
-          <span class="text-[10px] text-stone-400 mt-2">Scan with your own phone to verify before going live</span>
-        </div>
-        <div id="enc-meta" class="text-[10px] font-mono text-stone-400 bg-black/40 p-3 border border-white/10 break-all"></div>
+<body class="vn-admin-body">
+  <div class="vn-admin-shell">
+    <div id="admin-sidebar"></div>
+    <main class="vn-admin-main" style="max-width:1050px">
+      <div class="vn-mb-lg" style="padding-bottom:18px;border-bottom:1px solid var(--line)">
+        <span class="micro-label micro-label--accent">AES-256-GCM Encrypted Payment Vault</span>
+        <h1 class="font-editorial" style="font-size:30px;font-weight:500;margin:4px 0 0">Connect Your Real UPI ID, QR &amp; Gateway</h1>
+        <p class="vn-small vn-muted" style="margin:6px 0 0">Enter your real UPI ID and bank QR below. The server validates the NPCI VPA format, encrypts it at rest with AES-256-GCM, and routes all checkout payments directly to your bank.</p>
       </div>
-    </div>
-  </main>
-
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start">
+        <form id="upi-form" class="vn-panel">
+          <div class="vn-label" style="padding-bottom:10px;border-bottom:1px solid var(--line)">1. Direct-to-Bank UPI Configuration (0% Fee)</div>
+          <div class="vn-field vn-mt">
+            <label class="vn-label" for="upi-id">Your Real UPI ID (VPA) *</label>
+            <input id="upi-id" type="text" required placeholder="e.g. yourshop@okaxis or 9848012345@ybl" class="vn-input vn-mono" />
+          </div>
+          <div class="vn-flex vn-gap" style="flex-wrap:wrap">
+            <div class="vn-field" style="flex:1;min-width:180px">
+              <label class="vn-label" for="payee-name">Registered Payee / Store Name *</label>
+              <input id="payee-name" type="text" required placeholder="e.g. Vanya Boutique" class="vn-input" />
+            </div>
+            <div class="vn-field" style="flex:1;min-width:180px">
+              <label class="vn-label" for="bank-name">Linked Bank Name</label>
+              <input id="bank-name" type="text" placeholder="e.g. HDFC Bank / SBI" class="vn-input" />
+            </div>
+          </div>
+          <div class="vn-field">
+            <label class="vn-label" for="qr-file">Upload Your Bank / GPay / PhonePe QR Image (Optional)</label>
+            <input id="qr-file" type="file" accept="image/*" class="vn-input" style="padding:9px" />
+          </div>
+          <div style="padding-top:14px;border-top:1px solid var(--line)">
+            <div class="vn-label">2. Optional Razorpay API Keys (Encrypted at Rest)</div>
+            <div class="vn-flex vn-gap-sm" style="flex-wrap:wrap">
+              <input id="rzp-key" type="text" placeholder="rzp_live_... (optional)" class="vn-input vn-mono" style="flex:1;min-width:160px" />
+              <input id="rzp-secret" type="password" placeholder="Razorpay Secret (optional)" class="vn-input vn-mono" style="flex:1;min-width:160px" />
+            </div>
+          </div>
+          <button type="submit" class="vn-btn vn-btn--accent vn-btn--block vn-mt">
+            Verify, Encrypt (AES-256-GCM) &amp; Connect UPI
+          </button>
+        </form>
+        <div class="vn-panel">
+          <div class="vn-label" style="padding-bottom:10px;border-bottom:1px solid var(--line)">Vault Status &amp; Live Scannable QR</div>
+          <div id="vault-status" class="vn-small vn-muted vn-mt">Checking encrypted vault...</div>
+          <div class="vn-center vn-panel--soft vn-mt" style="padding:16px;border-radius:6px">
+            <canvas id="verify-qr" style="background:#fff;padding:8px;border:1px solid var(--line);border-radius:4px;margin:0 auto"></canvas>
+            <div class="vn-small vn-muted-3" style="margin-top:8px">Scan with your own phone to verify before going live</div>
+          </div>
+          <div id="enc-meta" class="vn-small vn-mono vn-muted-3 vn-mt" style="background:var(--surface);padding:12px;border-radius:4px;word-break:break-all;white-space:pre-wrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
   <script src="/admin/admin.js"></script>
   <script>
     (async function () {
       const ok = await AdminApp.mountSidebar("upi");
       if (!ok) return;
       let uploadedQrDataUrl = null;
-
       document.getElementById("qr-file").addEventListener("change", (e) => {
         const f = e.target.files[0];
         if (!f) return;
@@ -80,11 +75,10 @@
         r.onload = (ev) => { uploadedQrDataUrl = ev.target.result; AdminApp.toast("QR image staged for encryption"); };
         r.readAsDataURL(f);
       });
-
       async function loadConfig() {
         const cfg = await AdminApp.api("/api/admin/upi-config");
         if (!cfg.configured) {
-          document.getElementById("vault-status").innerHTML = `<span class="text-amber-400">Not connected yet. Enter your real UPI ID on the left to activate checkout payments.</span>`;
+          document.getElementById("vault-status").innerHTML = `<span class="vn-text-accent">Not connected yet. Enter your real UPI ID on the left to activate checkout payments.</span>`;
           document.getElementById("enc-meta").textContent = "No encrypted vault file created yet.";
           return;
         }
@@ -93,14 +87,13 @@
         document.getElementById("bank-name").value = cfg.bankName || "";
         document.getElementById("rzp-key").value = cfg.razorpayKeyId || "";
         document.getElementById("vault-status").innerHTML = `
-          <div class="text-emerald-400 font-semibold">● Connected &amp; Verified</div>
-          <div class="mt-1 text-stone-200">${AdminApp.esc(cfg.payeeName)} · <span class="font-mono">${AdminApp.esc(cfg.maskedUpi)}</span></div>
+          <div class="vn-text-success" style="font-weight:600">● Connected &amp; Verified</div>
+          <div style="margin-top:4px">${AdminApp.esc(cfg.payeeName)} · <span class="vn-mono">${AdminApp.esc(cfg.maskedUpi)}</span></div>
         `;
         document.getElementById("enc-meta").textContent = `Cipher: ${cfg.encryptionMeta.alg}\nIV: ${cfg.encryptionMeta.iv}\nEncrypted At: ${cfg.encryptionMeta.encryptedAt}`;
         const uri = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.payeeName)}&cu=INR`;
         if (window.QRCode) QRCode.toCanvas(document.getElementById("verify-qr"), uri, { width: 176, margin: 1 });
       }
-
       document.getElementById("upi-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         try {
@@ -122,7 +115,6 @@
           AdminApp.toast(err.message, true);
         }
       });
-
       loadConfig();
     })();
   </script>

@@ -3,82 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shopkeeper Easy Upload — VANYA ATELIER</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <title>Product Upload — VANYA ATELIER Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="bg-[#141312] text-[#F7F4EF] min-h-screen flex flex-col lg:flex-row" style="font-family:Inter,sans-serif">
-  <div id="admin-sidebar"></div>
-  <main class="flex-1 p-6 sm:p-10 max-w-4xl">
-    <div class="pb-6 border-b border-white/10 mb-6">
-      <div class="text-[10px] uppercase tracking-[0.22em] text-[#9E7B4F]">Shopkeeper Studio</div>
-      <h1 class="text-3xl mt-1" style="font-family:'Cormorant Garamond',serif">Easy Product Upload</h1>
-      <p class="text-xs text-stone-400 mt-1">Uploads garment photos to the server and publishes directly to the live storefront &amp; AR Camera Try-On.</p>
-    </div>
-
-    <form id="upload-form" class="bg-[#1B1918] border border-white/10 p-6 space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Garment Display Photo *</label>
-          <input id="f-photo" type="file" accept="image/*" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-white/10 file:text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Transparent PNG Cutout (for AR Filter, optional)</label>
-          <input id="f-cutout" type="file" accept="image/png" class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:border-0 file:bg-white/10 file:text-white" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Product Name *</label>
-          <input id="f-name" required placeholder="e.g. Meera Chanderi Tissue Kurta Set" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Category</label>
-          <select id="f-cat" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white">
-            <option>Ethnic &amp; Kurtas</option>
-            <option>Sarees &amp; Drapes</option>
-            <option>Western Dresses</option>
-            <option>Co-ord Sets</option>
-            <option>Festive Fusion</option>
-            <option>Handbags &amp; Totes</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Delivery Time</label>
-          <input id="f-del" value="2–3 Business Days" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Selling Price (₹) *</label>
-          <input id="f-price" type="number" required min="99" placeholder="3290" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">MRP (₹)</label>
-          <input id="f-mrp" type="number" min="99" placeholder="4200" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Cloth Fabric &amp; Weave</label>
-          <input id="f-fabric" placeholder="Pure Handloom Chanderi Silk-Cotton" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Merchant / Boutique Name</label>
-          <input id="f-merchant" value="Vanya Flagship Looms" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Stock Quantity</label>
-          <input id="f-stock" type="number" value="12" min="0" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Sizes (comma separated)</label>
-          <input id="f-sizes" value="XS, S, M, L, XL" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Description</label>
-          <textarea id="f-desc" rows="3" placeholder="Cloth details, drape, lining, occasion..." class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white"></textarea>
-        </div>
+<body class="vn-admin-body">
+  <div class="vn-admin-shell">
+    <div id="admin-sidebar"></div>
+    <main class="vn-admin-main" style="max-width:900px">
+      <div class="vn-mb-lg" style="padding-bottom:18px;border-bottom:1px solid var(--line)">
+        <span class="micro-label micro-label--accent">Shopkeeper Studio</span>
+        <h1 class="font-editorial" style="font-size:30px;font-weight:500;margin:4px 0 0">Easy Product Upload</h1>
+        <p class="vn-small vn-muted" style="margin:6px 0 0">Uploads garment photos to the server and publishes directly to the live storefront and AR camera try-on.</p>
       </div>
-      <button type="submit" class="px-7 py-3.5 bg-[#9E7B4F] hover:bg-amber-700 text-[#11100F] text-[11px] uppercase tracking-[0.2em] font-semibold">Publish to Live Store</button>
-    </form>
-  </main>
-
+      <form id="upload-form" class="vn-panel">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+          <div>
+            <label class="vn-label" for="f-photo">Garment Display Photo *</label>
+            <input id="f-photo" type="file" accept="image/*" class="vn-input" style="padding:9px" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-cutout">Transparent PNG Cutout (for AR filter, optional)</label>
+            <input id="f-cutout" type="file" accept="image/png" class="vn-input" style="padding:9px" />
+          </div>
+          <div style="grid-column:1/-1">
+            <label class="vn-label" for="f-name">Product Name *</label>
+            <input id="f-name" required placeholder="e.g. Meera Chanderi Tissue Kurta Set" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-cat">Category</label>
+            <select id="f-cat" class="vn-select">
+              <option>Ethnic &amp; Kurtas</option>
+              <option>Sarees &amp; Drapes</option>
+              <option>Western Dresses</option>
+              <option>Co-ord Sets</option>
+              <option>Festive Fusion</option>
+              <option>Handbags &amp; Totes</option>
+            </select>
+          </div>
+          <div>
+            <label class="vn-label" for="f-del">Delivery Time</label>
+            <input id="f-del" value="2-3 Business Days" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-price">Selling Price (₹) *</label>
+            <input id="f-price" type="number" required min="99" placeholder="3290" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-mrp">MRP (₹)</label>
+            <input id="f-mrp" type="number" min="99" placeholder="4200" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-fabric">Cloth Fabric &amp; Weave</label>
+            <input id="f-fabric" placeholder="Pure Handloom Chanderi Silk-Cotton" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-merchant">Merchant / Boutique Name</label>
+            <input id="f-merchant" value="Vanya Flagship Looms" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-stock">Stock Quantity</label>
+            <input id="f-stock" type="number" value="12" min="0" class="vn-input" />
+          </div>
+          <div>
+            <label class="vn-label" for="f-sizes">Sizes (comma separated)</label>
+            <input id="f-sizes" value="XS, S, M, L, XL" class="vn-input" />
+          </div>
+          <div style="grid-column:1/-1">
+            <label class="vn-label" for="f-desc">Description</label>
+            <textarea id="f-desc" rows="3" placeholder="Cloth details, drape, lining, occasion..." class="vn-textarea"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="vn-btn vn-btn--accent vn-mt">Publish to Live Store</button>
+      </form>
+    </main>
+  </div>
   <script src="/admin/admin.js"></script>
   <script>
     (async function () {
@@ -86,7 +86,6 @@
       if (!ok) return;
       let photoData = "";
       let cutoutData = "";
-
       const readFile = (input, cb) => input.addEventListener("change", (e) => {
         const f = e.target.files[0];
         if (!f) return;
@@ -96,7 +95,6 @@
       });
       readFile(document.getElementById("f-photo"), (d) => { photoData = d; AdminApp.toast("Display photo loaded"); });
       readFile(document.getElementById("f-cutout"), (d) => { cutoutData = d; AdminApp.toast("AR cutout PNG loaded"); });
-
       document.getElementById("upload-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         try {

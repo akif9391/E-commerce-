@@ -5,23 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product Detail — VANYA ATELIER</title>
   <link rel="manifest" href="/manifest.json" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
   <div id="site-header"></div>
-  <main id="pdp-root" class="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-8 pt-8"></main>
+  <main id="pdp-root" class="vn-container" style="padding-top:24px"></main>
   <div id="site-footer"></div>
-
   <script src="/js/common.js"></script>
   <script>
     (async function () {
       await Vanya.mountHeaderAndFooter("collections");
       const id = new URLSearchParams(location.search).get("id") || "VN-101";
       const root = document.getElementById("pdp-root");
-
       try {
         const [{ product: p }, allRes] = await Promise.all([
           Vanya.apiFetch(`/api/products/${encodeURIComponent(id)}`),
@@ -32,131 +29,119 @@
         let pin = "500034";
         const disc = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
         const m = p.merchant || { name: "Vanya Flagship Looms", location: "Hyderabad", rating: 4.9, verified: true };
-
         function calcEta(pCode) {
           const d = new Date();
           d.setDate(d.getDate() + (pCode.startsWith("50") ? 2 : 3));
           return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
         }
-
         function render() {
           const related = allRes.products.filter((x) => x.id !== p.id).slice(0, 4);
           root.innerHTML = `
-            <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#6B655E] mb-6">
-              <a href="/index.html" class="hover:text-[#11100F]">Home</a>
+            <nav class="vn-crumbs">
+              <a href="/index.html">Home</a>
               <span>/</span>
-              <a href="/collections.html?category=${encodeURIComponent(p.category)}" class="hover:text-[#11100F]">${Vanya.escapeHtml(p.category)}</a>
+              <a href="/collections.html?category=${encodeURIComponent(p.category)}">${Vanya.escapeHtml(p.category)}</a>
               <span>/</span>
-              <span class="text-[#11100F] truncate">${Vanya.escapeHtml(p.name)}</span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              <!-- Product Photo + Small Camera Button (Opens Real Body-Tracked AR Try-On Page) -->
-              <div class="lg:col-span-6 space-y-3">
-                <div class="relative aspect-[3/4] bg-[#EFEAE2] border border-[#E2DBD0] overflow-hidden">
-                  <img src="${p.image}" alt="${Vanya.escapeHtml(p.name)}" class="w-full h-full object-cover" />
-                  ${p.badge ? `<span class="absolute top-4 left-4 bg-[#F7F4EF]/95 px-3 py-1 micro-label">${Vanya.escapeHtml(p.badge)}</span>` : ""}
-                  <a href="/tryon.html?id=${encodeURIComponent(p.id)}" title="Open Live Camera Suit Filter" class="absolute bottom-4 right-4 bg-[#11100F]/92 hover:bg-[#6E2620] text-[#F7F4EF] px-4 py-2.5 inline-flex items-center gap-2 shadow-xl border border-white/20 transition">
-                    <i data-lucide="camera" class="w-4 h-4"></i>
-                    <span class="text-[10px] uppercase tracking-[0.18em] font-medium">Try On Camera</span>
+              <span class="current">${Vanya.escapeHtml(p.name)}</span>
+            </nav>
+            <div class="vn-pdp">
+              <div>
+                <div class="vn-pdp-media">
+                  <img src="${p.image}" alt="${Vanya.escapeHtml(p.name)}" />
+                  ${p.badge ? `<span class="vn-card-badge">${Vanya.escapeHtml(p.badge)}</span>` : ""}
+                  <a href="/tryon.html?id=${encodeURIComponent(p.id)}" title="Open Live Camera Try-On" class="vn-pdp-tryon">
+                    <i data-lucide="camera" class="w-4 h-4"></i> Try On Camera
                   </a>
                 </div>
-                <div class="flex justify-between text-[11px] text-[#6B655E]">
+                <div class="vn-between vn-small vn-muted-3" style="margin-top:10px">
                   <span>SKU: ${Vanya.escapeHtml(p.id)}</span>
-                  <a href="/tryon.html?id=${encodeURIComponent(p.id)}" class="text-[#6E2620] hover:underline font-medium">Launch Snapchat-style body fit filter →</a>
+                  <a href="/tryon.html?id=${encodeURIComponent(p.id)}" class="vn-text-accent" style="font-weight:600">Launch body-fit filter →</a>
                 </div>
               </div>
-
-              <!-- Complete Specifications -->
-              <div class="lg:col-span-6 space-y-6">
-                <div class="pb-6 border-b border-[#E2DBD0]">
-                  <span class="micro-label text-[#6E2620]">${Vanya.escapeHtml(p.category)}</span>
-                  <h1 class="font-editorial text-3xl sm:text-4xl font-normal mt-1">${Vanya.escapeHtml(p.name)}</h1>
-                  <div class="flex items-baseline gap-3 mt-4">
-                    <span class="text-2xl sm:text-3xl font-medium">${Vanya.formatINR(p.price)}</span>
-                    ${p.mrp > p.price ? `<span class="text-base text-[#6B655E] line-through">${Vanya.formatINR(p.mrp)}</span>` : ""}
-                    ${disc > 0 ? `<span class="text-xs uppercase tracking-wider font-semibold text-[#6E2620]">Save ${disc}%</span>` : ""}
+              <div>
+                <div style="padding-bottom:20px;border-bottom:1px solid var(--line)">
+                  <div class="vn-between">
+                    <span class="micro-label micro-label--accent">${Vanya.escapeHtml(p.category)}</span>
+                    ${p.rating ? `<span class="vn-rating">★ ${Number(p.rating).toFixed(1)}</span>` : ""}
                   </div>
-                  <p class="text-[11px] text-[#6B655E] mt-1">Inclusive of all taxes · ${p.stock > 0 ? `<span class="text-emerald-800 font-medium">${p.stock} pieces in stock</span>` : `<span class="text-[#6E2620] font-medium">Out of Stock</span>`}</p>
-                  <p class="text-sm text-[#11100F]/80 leading-relaxed mt-4">${Vanya.escapeHtml(p.description)}</p>
+                  <h1 class="vn-pdp-title">${Vanya.escapeHtml(p.name)}</h1>
+                  <div class="vn-price-row" style="gap:12px">
+                    <span class="vn-pdp-price">${Vanya.formatINR(p.price)}</span>
+                    ${p.mrp > p.price ? `<span class="vn-pdp-mrp">${Vanya.formatINR(p.mrp)}</span>` : ""}
+                    ${disc > 0 ? `<span class="vn-pdp-off">${disc}% off</span>` : ""}
+                  </div>
+                  <p class="vn-small vn-muted-3" style="margin:6px 0 0">Inclusive of all taxes · ${p.stock > 0 ? `<span class="vn-text-success" style="font-weight:600">${p.stock} pieces in stock</span>` : `<span class="vn-text-accent" style="font-weight:600">Out of stock</span>`}</p>
+                  <p class="vn-muted" style="margin:14px 0 0">${Vanya.escapeHtml(p.description)}</p>
                 </div>
-
-                <!-- Sizes -->
-                <div>
-                  <span class="micro-label block mb-3">Select Size: <strong class="text-[#6E2620]">${Vanya.escapeHtml(selectedSize)}</strong></span>
-                  <div class="flex flex-wrap gap-2">
+                <div class="vn-mt">
+                  <span class="vn-label">Select Size: <strong class="vn-text-accent">${Vanya.escapeHtml(selectedSize)}</strong></span>
+                  <div class="vn-flex vn-gap-sm" style="flex-wrap:wrap">
                     ${(p.sizes || ["Free Size"]).map((s) => `
-                      <button type="button" data-sz="${Vanya.escapeHtml(s)}" class="min-w-[52px] px-4 py-2.5 text-xs border transition ${selectedSize === s ? "bg-[#11100F] text-[#F7F4EF] border-[#11100F]" : "bg-white border-[#E2DBD0] hover:border-[#11100F]"}">${Vanya.escapeHtml(s)}</button>
+                      <button type="button" data-sz="${Vanya.escapeHtml(s)}" class="vn-size-btn ${selectedSize === s ? "selected" : ""}">${Vanya.escapeHtml(s)}</button>
                     `).join("")}
                   </div>
                 </div>
-
-                <!-- Buy Now & Add to Bag -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <button id="buy-now-btn" type="button" ${p.stock <= 0 ? "disabled" : ""} class="btn-primary py-4 px-6 disabled:opacity-40">
+                <div class="vn-flex vn-gap vn-mt" style="flex-wrap:wrap">
+                  <button id="buy-now-btn" type="button" ${p.stock <= 0 ? "disabled" : ""} class="vn-btn vn-btn--accent" style="flex:1;min-width:200px;padding:15px 22px">
                     ${p.stock > 0 ? `Buy Now · ${Vanya.formatINR(p.price)}` : "Sold Out"}
                   </button>
-                  <button id="add-bag-btn" type="button" ${p.stock <= 0 ? "disabled" : ""} class="btn-outline py-4 px-6 disabled:opacity-40">
+                  <button id="add-bag-btn" type="button" ${p.stock <= 0 ? "disabled" : ""} class="vn-btn vn-btn--outline" style="flex:1;min-width:200px;padding:15px 22px">
                     Add to Bag
                   </button>
                 </div>
-
-                <!-- Delivery Time -->
-                <div class="bg-white border border-[#E2DBD0] p-5 space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="micro-label flex items-center gap-2"><i data-lucide="truck" class="w-4 h-4 text-[#6E2620]"></i> Delivery Time</span>
-                    <span class="text-xs font-semibold text-emerald-800">${Vanya.escapeHtml(p.deliveryDays || "2–3 Business Days")}</span>
+                <div class="vn-panel vn-mt">
+                  <div class="vn-between">
+                    <span class="vn-label" style="margin:0;display:flex;align-items:center;gap:8px"><i data-lucide="truck" class="w-4 h-4 vn-text-accent"></i> Delivery</span>
+                    <span class="vn-small vn-text-success" style="font-weight:600">${Vanya.escapeHtml(p.deliveryDays || "2-3 business days")}</span>
                   </div>
-                  <form id="pin-form" class="flex gap-2">
-                    <input id="pin-in" type="text" maxlength="6" value="${Vanya.escapeHtml(pin)}" placeholder="6-digit PIN code" class="flex-1 px-3 py-2 text-xs bg-[#F7F4EF] border border-[#E2DBD0]" />
-                    <button type="submit" class="btn-primary px-4 py-2">Check</button>
+                  <form id="pin-form" class="vn-flex vn-gap-sm vn-mt">
+                    <input id="pin-in" type="text" maxlength="6" value="${Vanya.escapeHtml(pin)}" placeholder="6-digit PIN code" class="vn-input" />
+                    <button type="submit" class="vn-btn vn-btn--dark vn-btn--sm">Check</button>
                   </form>
-                  <div class="text-xs space-y-1">
-                    <div>Estimated delivery to <strong>${Vanya.escapeHtml(pin)}</strong>: <strong class="text-[#6E2620]">By ${calcEta(pin)}</strong></div>
-                    <div class="text-[#6B655E]">${Vanya.escapeHtml(p.dispatchTime || "Dispatches within 24 hours")} · 7-Day Easy Exchange</div>
+                  <div class="vn-small vn-mt">
+                    <div>Estimated delivery to <strong>${Vanya.escapeHtml(pin)}</strong>: <strong class="vn-text-accent">by ${calcEta(pin)}</strong></div>
+                    <div class="vn-muted-3">${Vanya.escapeHtml(p.dispatchTime || "Dispatches within 24 hours")} · 7-day easy exchange</div>
                   </div>
                 </div>
-
-                <!-- Details of the Cloth -->
-                <div class="bg-white border border-[#E2DBD0] p-5 space-y-3">
-                  <h2 class="micro-label flex items-center gap-2 pb-2 border-b border-[#E2DBD0]"><i data-lucide="scissors" class="w-4 h-4 text-[#6E2620]"></i> Details of the Cloth</h2>
-                  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div><dt class="text-[#6B655E] uppercase text-[10px] tracking-wider">Fabric</dt><dd class="font-medium mt-0.5">${Vanya.escapeHtml(p.fabric)}</dd></div>
-                    <div><dt class="text-[#6B655E] uppercase text-[10px] tracking-wider">Colorway</dt><dd class="font-medium mt-0.5">${Vanya.escapeHtml(p.color)}</dd></div>
-                    <div><dt class="text-[#6B655E] uppercase text-[10px] tracking-wider">Weave &amp; Craft</dt><dd class="font-medium mt-0.5">${Vanya.escapeHtml(p.weave)}</dd></div>
-                    <div><dt class="text-[#6B655E] uppercase text-[10px] tracking-wider">Fit &amp; Measurements</dt><dd class="font-medium mt-0.5">${Vanya.escapeHtml(p.fit)}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-[#6B655E] uppercase text-[10px] tracking-wider">Care</dt><dd class="font-medium mt-0.5">${Vanya.escapeHtml(p.care)}</dd></div>
+                <div class="vn-panel vn-mt">
+                  <h2 class="vn-label" style="display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)"><i data-lucide="scissors" class="w-4 h-4 vn-text-accent"></i> Fabric &amp; Craft</h2>
+                  <dl class="vn-spec vn-mt">
+                    <div><dt>Fabric</dt><dd>${Vanya.escapeHtml(p.fabric)}</dd></div>
+                    <div><dt>Colorway</dt><dd>${Vanya.escapeHtml(p.color)}</dd></div>
+                    <div><dt>Weave &amp; Craft</dt><dd>${Vanya.escapeHtml(p.weave)}</dd></div>
+                    <div><dt>Fit &amp; Measurements</dt><dd>${Vanya.escapeHtml(p.fit)}</dd></div>
+                    <div style="grid-column:1/-1"><dt>Care</dt><dd>${Vanya.escapeHtml(p.care)}</dd></div>
                   </dl>
                 </div>
-
-                <!-- Details of the Merchant -->
-                <div class="bg-[#EFEAE2]/80 border border-[#E2DBD0] p-5 space-y-2">
-                  <div class="flex items-center justify-between pb-2 border-b border-[#E2DBD0]">
-                    <h2 class="micro-label flex items-center gap-2"><i data-lucide="store" class="w-4 h-4 text-[#6E2620]"></i> Merchant Details</h2>
-                    <span class="text-[10px] uppercase tracking-wider text-emerald-800 font-semibold">Verified Boutique</span>
+                <div class="vn-panel vn-panel--soft vn-mt">
+                  <div class="vn-between" style="padding-bottom:10px;border-bottom:1px solid var(--line)">
+                    <h2 class="vn-label" style="margin:0;display:flex;align-items:center;gap:8px"><i data-lucide="store" class="w-4 h-4 vn-text-accent"></i> Merchant</h2>
+                    <span class="vn-pill vn-pill--ok">Verified Boutique</span>
                   </div>
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div class="vn-between vn-mt" style="flex-wrap:wrap">
                     <div>
-                      <div class="font-editorial text-lg font-semibold">${Vanya.escapeHtml(m.name)}</div>
-                      <div class="text-[#6B655E]">${Vanya.escapeHtml(m.location)}</div>
+                      <div style="font-family:var(--font-serif);font-size:19px;font-weight:600">${Vanya.escapeHtml(m.name)}</div>
+                      <div class="vn-small vn-muted-3">${Vanya.escapeHtml(m.location)}</div>
                     </div>
-                    <div class="sm:text-right text-[11px] text-[#6B655E] space-y-0.5">
-                      <div>Rating: <strong class="text-[#11100F]">${m.rating || 4.9} / 5.0</strong></div>
-                      <div>Phone: <strong class="text-[#11100F]">${Vanya.escapeHtml(m.phone || "")}</strong></div>
-                      <div>GSTIN: <span class="font-mono text-[10px]">${Vanya.escapeHtml(m.gstin || "")}</span></div>
+                    <div class="vn-small vn-muted-3">
+                      <div>Rating: <strong style="color:var(--ink)">${m.rating || 4.9} / 5.0</strong></div>
+                      <div>Phone: <strong style="color:var(--ink)">${Vanya.escapeHtml(m.phone || "")}</strong></div>
+                      <div>GSTIN: <span class="vn-mono" style="font-size:11px">${Vanya.escapeHtml(m.gstin || "")}</span></div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <section class="mt-20 pt-10 border-t border-[#E2DBD0]">
-              <span class="micro-label text-[#6B655E]">More From Vanya</span>
-              <h2 class="font-editorial text-3xl mt-1 mb-7">Complete the Wardrobe</h2>
-              <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6">${related.map(Vanya.renderProductCard).join("")}</div>
+            <section class="vn-section">
+              <div class="vn-section-head">
+                <div>
+                  <span class="micro-label">More from Vanya</span>
+                  <h2>Complete the Wardrobe</h2>
+                </div>
+              </div>
+              <div class="vn-grid">${related.map(Vanya.renderProductCard).join("")}</div>
             </section>
           `;
-
           root.querySelectorAll("[data-sz]").forEach((b) => b.addEventListener("click", () => { selectedSize = b.dataset.sz; render(); }));
           document.getElementById("add-bag-btn").addEventListener("click", () => Vanya.addToCart(p, selectedSize));
           document.getElementById("buy-now-btn").addEventListener("click", () => {
@@ -174,7 +159,7 @@
         }
         render();
       } catch (e) {
-        root.innerHTML = `<div class="py-20 text-center text-sm text-[#6E2620]">Product not found. <a href="/collections.html" class="underline">Return to Collections</a></div>`;
+        root.innerHTML = `<div class="vn-empty">Product not found. <a href="/collections.html" class="vn-text-accent" style="text-decoration:underline">Return to Collections</a></div>`;
       }
     })();
   </script>

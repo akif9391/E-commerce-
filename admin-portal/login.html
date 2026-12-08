@@ -4,29 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Private Admin Login — VANYA ATELIER</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="bg-[#0D0C0B] text-[#F7F4EF] min-h-screen flex items-center justify-center p-4" style="font-family:Inter,sans-serif">
-  <div class="w-full max-w-md bg-[#161514] border border-white/15 p-8 space-y-6">
+<body style="background:var(--dark);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="vn-auth-card" style="max-width:400px">
     <div>
-      <div class="text-[10px] uppercase tracking-[0.24em] text-[#9E7B4F]">Restricted Merchant Portal</div>
-      <h1 class="text-3xl mt-1" style="font-family:'Cormorant Garamond',serif">Admin &amp; Shopkeeper Sign In</h1>
-      <p class="text-xs text-stone-400 mt-1">Isolated from the public storefront. Server enforces RBAC on every route.</p>
+      <span class="micro-label micro-label--accent">Restricted Merchant Portal</span>
+      <h1>Admin &amp; Shopkeeper Sign In</h1>
+      <p class="vn-small vn-muted" style="margin:0">Isolated from the public storefront. The server enforces RBAC on every route.</p>
     </div>
-    <form id="login-form" class="space-y-4">
-      <div>
-        <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Admin Email</label>
-        <input id="email" type="email" required value="admin@vanya.in" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-[#9E7B4F]" />
+    <form id="login-form" class="vn-mt">
+      <div class="vn-field">
+        <label class="vn-label" for="email">Admin Email</label>
+        <input id="email" type="email" required placeholder="admin@example.com" autocomplete="username" class="vn-input" />
       </div>
-      <div>
-        <label class="block text-[10px] uppercase tracking-wider text-stone-400 mb-1">Password</label>
-        <input id="password" type="password" required value="Admin@Vanya2026" class="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-[#9E7B4F]" />
+      <div class="vn-field">
+        <label class="vn-label" for="password">Password</label>
+        <input id="password" type="password" required placeholder="Password" autocomplete="current-password" class="vn-input" />
       </div>
-      <button type="submit" class="w-full py-3.5 bg-[#F7F4EF] hover:bg-[#EFEAE2] text-[#11100F] text-[11px] uppercase tracking-[0.22em] font-semibold">Authenticate</button>
+      <button type="submit" class="vn-btn vn-btn--dark vn-btn--block">Authenticate</button>
     </form>
-    <p id="err" class="text-xs text-red-400 hidden"></p>
-    <a href="/index.html" class="block text-center text-[11px] uppercase tracking-wider text-stone-500 hover:text-stone-300">← Return to Public Storefront</a>
+    <p id="err" class="vn-small vn-text-accent hidden"></p>
+    <a href="/index.html" class="vn-small vn-muted-3" style="display:block;text-align:center;margin-top:14px">← Return to Public Storefront</a>
   </div>
   <script src="/admin/admin.js"></script>
   <script>

@@ -5,54 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In — VANYA ATELIER</title>
   <link rel="manifest" href="/manifest.json" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body style="display:flex;flex-direction:column;min-height:100vh">
   <div id="site-header"></div>
-  <main class="flex-1 flex items-center justify-center px-4 py-14">
-    <div class="w-full max-w-md bg-white border border-[#E2DBD0] p-8 sm:p-10 space-y-6">
+  <main class="vn-auth-wrap">
+    <div class="vn-auth-card">
       <div>
-        <span class="micro-label text-[#6E2620]">Website Session Cookie · PWA JWT · OPID</span>
-        <h1 class="font-editorial text-4xl font-normal mt-1">Sign In</h1>
-        <p class="text-xs text-[#6B655E] mt-1">Authenticates with an HttpOnly session cookie for web and a signed HS256 JWT for PWA.</p>
+        <span class="micro-label micro-label--accent">Session Cookie · PWA JWT · OPID</span>
+        <h1>Sign In</h1>
+        <p class="vn-small vn-muted" style="margin:0">Authenticates with an HttpOnly session cookie for web and a signed HS256 JWT for the PWA.</p>
       </div>
-
-      <form id="signin-form" class="space-y-4">
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Email Address</label>
-          <input id="email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0] focus:outline-none focus:border-[#11100F]" />
+      <form id="signin-form" class="vn-mt">
+        <div class="vn-field">
+          <label class="vn-label" for="email">Email Address</label>
+          <input id="email" type="email" required placeholder="you@example.com" autocomplete="username" class="vn-input" />
         </div>
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-[#6B655E] mb-1">Password</label>
-          <input id="password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm bg-[#F7F4EF] border border-[#E2DBD0] focus:outline-none focus:border-[#11100F]" />
+        <div class="vn-field">
+          <label class="vn-label" for="password">Password</label>
+          <input id="password" type="password" required placeholder="••••••••" autocomplete="current-password" class="vn-input" />
         </div>
-        <button type="submit" class="w-full btn-primary py-3.5">Sign In</button>
+        <button type="submit" class="vn-btn vn-btn--accent vn-btn--block">Sign In</button>
       </form>
-
-      <div class="relative text-center">
-        <div class="border-t border-[#E2DBD0]"></div>
-        <span class="bg-white px-3 text-[10px] uppercase tracking-widest text-[#6B655E] relative -top-2.5">Or OpenID Connect (OPID)</span>
+      <div class="vn-center" style="margin:18px 0">
+        <hr class="vn-divider" />
+        <span class="vn-small vn-muted-3" style="position:relative;top:-2px">or</span>
       </div>
-
-      <button id="opid-btn" type="button" class="w-full btn-outline py-3 flex items-center justify-center gap-2">
+      <button id="opid-btn" type="button" class="vn-btn vn-btn--outline vn-btn--block">
         <i data-lucide="key-round" class="w-4 h-4"></i> Continue with OpenID (OPID · PKCE)
       </button>
-
-      <p class="text-xs text-center text-[#6B655E]">
-        New to Vanya Atelier? <a href="/signup.html" class="text-[#11100F] underline font-medium">Create an account</a>
+      <p class="vn-small vn-center vn-muted vn-mt">
+        New to Vanya Atelier? <a href="/signup.html" class="vn-text-accent" style="font-weight:600">Create an account</a>
       </p>
     </div>
   </main>
   <div id="site-footer"></div>
-
   <script src="/js/common.js"></script>
   <script>
     (async function () {
       await Vanya.mountHeaderAndFooter("signin");
-
       // Handle OIDC / OPID callback if redirected back with ?code=...&state=...
       const params = new URLSearchParams(location.search);
       const code = params.get("code");
@@ -76,7 +69,6 @@
           }
         }
       }
-
       document.getElementById("signin-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         try {
@@ -93,7 +85,6 @@
           Vanya.showToast(err.message, "error");
         }
       });
-
       // Launch Real PKCE S256 OpenID Connect (OPID) Flow
       document.getElementById("opid-btn").addEventListener("click", async () => {
         const bytes = new Uint8Array(32);
