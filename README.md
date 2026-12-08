@@ -9,7 +9,8 @@ node server.js
 Open:
 - **Public Storefront:** `http://localhost:3000/`
 - **Private Admin & Shopkeeper Portal:** `http://localhost:3000/admin/login.html`
-  - Default seeded Admin: `admin@vanya.in` / `Admin@Vanya2026` (override with `VANYA_ADMIN_PASSWORD` in `.env`)
+  - Seeded admin email: `admin@vanya.in`
+  - Password: set `VANYA_ADMIN_PASSWORD` in `.env` before first boot. If unset, a local-development default (`Admin@Vanya2026`) is used - change it before deploying anywhere real. The login form is never prefilled.
 
 ## Connect Your Real UPI ID & QR Code
 1. Sign in at `http://localhost:3000/admin/login.html`.
@@ -22,3 +23,9 @@ Open:
 - **Public Storefront (`public/`):** `index.html`, `collections.html`, `ethnic.html`, `sarees.html`, `western.html`, `product.html`, `tryon.html` (MediaPipe Pose Landmarker AR filter), `checkout.html`, `signin.html`, `signup.html`, `account.html`, `manifest.json`, `sw.js`
 - **Private Admin Portal (`admin-portal/`, served only at `/admin/*`):** `login.html`, `dashboard.html`, `upi-gateway.html`, `upload.html`, `orders.html`
 - **Backend (`server.js`, `backend/crypto.js`, `backend/db.js`):** AES-256-GCM vault, scrypt password hashing, `HttpOnly` signed session cookies for web, HS256 JWT Bearer auth for PWA, OIDC/OPID PKCE S256 (`/.well-known/openid-configuration`, `/api/auth/oidc/authorize`, `/api/auth/oidc/token`), and HMAC-SHA256 payment/Razorpay verification.
+
+## Design System & References
+The UI was redesigned on a measured design system: see `DESIGN.md` and the extracted
+Site Peel references in `design-references/` (flipkart.com, amazon.in, snitch.co.in
+via Site Peel; myntra.com and meesho.com measured directly because Site Peel's
+reader could not load them - details in `design-references/SOURCES.md`).
