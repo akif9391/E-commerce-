@@ -334,3 +334,16 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--in
 .vn-card-tryon svg { width: 17px; height: 17px; }
 .vn-pdp-tryon svg { width: 16px; height: 16px; }
 .vn-admin-nav svg { width: 15px; height: 15px; }
+
+/* Mobile header fixes: the search input's intrinsic min-width squeezed the
+   pill until the submit button was clipped off-screen on phones; min-width:0
+   lets the flex input shrink so the button stays visible and clickable.
+   Vertical padding + negative margin widens tap targets to ~40px without
+   changing the visual layout. */
+.vn-search input { min-width: 0; }
+.vn-search button { padding: 10px 14px; margin: -10px 0; flex-shrink: 0; }
+.vn-header-action { padding: 10px 0; margin: -10px 0; }
+@media (max-width: 639px) {
+  .vn-search input { padding-left: 10px; padding-right: 4px; }
+  .vn-search button { padding-left: 10px; padding-right: 10px; }
+}
