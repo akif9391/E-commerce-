@@ -323,6 +323,14 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--in
 .vn-center { text-align: center; }
 .vn-empty { padding: 64px 24px; text-align: center; color: var(--ink-2); }
 .hidden { display: none !important; }
-.vn-card-media > a { display: block; width: 100%; height: 100%; }
+.vn-card-media > a:not(.vn-card-tryon) { display: block; width: 100%; height: 100%; }
 .vn-hide-mobile { display: none; }
 @media (min-width: 640px) { .vn-hide-mobile { display: inline; } }
+
+/* lucide icons render at 24px by default; size them per context (dead Tailwind w-/h- classes removed with the CDN) */
+.vn-search button svg { width: 18px; height: 18px; }
+.vn-header-action svg { width: 18px; height: 18px; }
+.vn-btn svg { width: 16px; height: 16px; }
+.vn-card-tryon svg { width: 17px; height: 17px; }
+.vn-pdp-tryon svg { width: 16px; height: 16px; }
+.vn-admin-nav svg { width: 15px; height: 15px; }
